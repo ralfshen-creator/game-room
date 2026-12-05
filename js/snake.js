@@ -32,7 +32,7 @@
       const el = { sc: q('.sc'), ln: q('.ln'), bs: q('.bs') };
       let best = R.store.get('sn.best', 0), wrap = R.store.get('sn.wrap', false), speed = R.store.get('sn.speed', 1);
       let snake = [], prev = [], dir = 'r', queue = [], food = null, bonus = null, pend = 0, eaten = 0, score = 0;
-      let state = 'ready', acc = 0, dieT = 0, toastMsg = '', toastT = 0, pops = [], k = 1, dpr = 1, raf = 0, last = performance.now();
+      let state = 'ready', acc = 0, dieT = 0, toastMsg = '', toastT = 0, pops = [], sparks = [], bg = null, k = 1, dpr = 1, raf = 0, last = performance.now();
       el.bs.textContent = best;
 
       const interval = () => Math.max(SPEEDS[speed].t * .55, SPEEDS[speed].t - eaten * .0022);
@@ -67,7 +67,7 @@
         if (pend > 0) pend--; else snake.pop();
         if (food && x === food[0] && y === food[1]) {
           eaten++; pend++; const pts = 10 * (speed + 1); score += pts;
-          pops.push({ x, y, txt: '+' + pts, life: .8 });
+          pops.push({ x, y, txt: '+' + pts, life: .8 }); burst(x, y, ['#ff4d5e', '#ffd23a', '#9ff0b4'], 12);
           R.sfx(660, .06, 'square', .04, 990);
           food = freeCell();
           if (eaten % 5 === 0 && !bonus) { const c = freeCell(); if (c) bonus = { x: c[0], y: c[1], t: 6, max: 6 }; }
@@ -75,10 +75,13 @@
         }
         if (bonus && x === bonus.x && y === bonus.y) {
           const pts = (30 + Math.ceil(bonus.t) * 10) * (speed + 1); score += pts; pend += 2;
-          pops.push({ x, y, txt: '+' + pts, life: 1 }); toast('星星加分！'); R.tune([784, 988, 1175, 1568], .05, 'triangle', .05);
+          pops.push({ x, y, txt: '+' + pts, life: 1 }); burst(x, y, ['#fff6a8', '#ffd23a', '#ffb020'], 22); toast('星星加分！'); R.tune([784, 988, 1175, 1568], .05, 'triangle', .05);
           bonus = null;
         }
         hud();
+      }
+      function burst(x, y, cols, n) {
+        for (let i = 0; i < n; i++) { const a = Math.random() * 7, v = 40 + Math.random() * 110; sparks.push({ x: x * C + C / 2, y: y * C + C / 2, vx: Math.cos(a) * v, vy: Math.sin(a) * v, c: cols[i % cols.length], r: 1.5 + Math.random() * 2, life: .45 + Math.random() * .3 }); }
       }
       function die(why) {
         state = 'dying'; dieT = .9; queue = []; R.sfx(220, .5, 'sawtooth', .06, 60); toast(why);
@@ -130,13 +133,40 @@
         for (let i = 0; i < 10; i++) { const rr = i % 2 ? r * .45 : r, t = a + i * Math.PI / 5 - Math.PI / 2; ctx.lineTo(x + Math.cos(t) * rr, y + Math.sin(t) * rr); }
         ctx.closePath();
       }
+      // the lawn is painted once per size into an offscreen canvas
+      function buildBg() {
+        bg = document.createElement('canvas'); bg.width = cv.width; bg.height = cv.height;
+        const b = bg.getContext('2d'); b.setTransform(k * dpr, 0, 0, k * dpr, 0, 0);
+        let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+        b.fillStyle = '#2b5a35'; b.fillRect(0, 0, BW, BH);
+        b.fillStyle = '#31663c'; for (let y = 0; y < N; y++) for (let x = y % 2; x < N; x += 2) b.fillRect(x * C, y * C, C, C);
+        b.lineCap = 'round';
+        for (let i = 0; i < 1400; i++) {
+          const x = rnd() * BW, y = rnd() * BH, h = 2.5 + rnd() * 4, lean = (rnd() - .5) * 3;
+          b.strokeStyle = rnd() < .55 ? `rgba(150,230,140,${.12 + rnd() * .14})` : `rgba(8,36,14,${.18 + rnd() * .15})`;
+          b.lineWidth = .9; b.beginPath(); b.moveTo(x, y); b.lineTo(x + lean, y - h); b.stroke();
+        }
+        for (let i = 0; i < 12; i++) {
+          const x = rnd() * BW, y = rnd() * BH, r = 2.4 + rnd() * 1.6;
+          b.fillStyle = `rgba(150,150,140,${.35 + rnd() * .2})`; b.beginPath(); b.ellipse(x, y, r * 1.3, r, rnd() * 3, 0, 7); b.fill();
+          b.fillStyle = 'rgba(255,255,255,.18)'; b.beginPath(); b.ellipse(x - r * .3, y - r * .3, r * .5, r * .3, 0, 0, 7); b.fill();
+        }
+        const petals = ['#ffffff', '#ffe56b', '#ffb3d1', '#b9d7ff'];
+        for (let i = 0; i < 16; i++) {
+          const x = rnd() * BW, y = rnd() * BH, c = petals[i % 4];
+          b.globalAlpha = .55; b.fillStyle = c;
+          for (let p = 0; p < 5; p++) { const a = p * 1.2566; b.beginPath(); b.arc(x + Math.cos(a) * 2, y + Math.sin(a) * 2, 1.6, 0, 7); b.fill(); }
+          b.fillStyle = '#f2b51c'; b.beginPath(); b.arc(x, y, 1.1, 0, 7); b.fill(); b.globalAlpha = 1;
+        }
+        let g = b.createRadialGradient(BW / 2, BH * .4, BW * .2, BW / 2, BH / 2, BW * .75); g.addColorStop(0, 'rgba(255,255,220,.06)'); g.addColorStop(1, 'rgba(0,20,5,.45)');
+        b.fillStyle = g; b.fillRect(0, 0, BW, BH);
+      }
       function draw(t) {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        if (!bg || bg.width !== cv.width || bg.height !== cv.height) buildBg();
+        ctx.drawImage(bg, 0, 0);
         ctx.setTransform(k * dpr, 0, 0, k * dpr, 0, 0);
-        let g = ctx.createLinearGradient(0, 0, 0, BH); g.addColorStop(0, '#163d2a'); g.addColorStop(1, '#0b2418');
-        ctx.fillStyle = g; ctx.fillRect(0, 0, BW, BH);
-        ctx.fillStyle = 'rgba(255,255,255,.035)';
-        for (let y = 0; y < N; y++) for (let x = (y % 2); x < N; x += 2) ctx.fillRect(x * C, y * C, C, C);
-        if (!wrap) { ctx.strokeStyle = 'rgba(255,120,120,.55)'; ctx.lineWidth = 3; ctx.strokeRect(1.5, 1.5, BW - 3, BH - 3); }
+        if (!wrap) { ctx.strokeStyle = 'rgba(70,35,10,.55)'; ctx.lineWidth = 6; ctx.strokeRect(3, 3, BW - 6, BH - 6); ctx.strokeStyle = 'rgba(255,140,110,.55)'; ctx.lineWidth = 2; ctx.strokeRect(1, 1, BW - 2, BH - 2); }
         const now = performance.now() / 1000;
         if (food) apple(food[0], food[1], 1 + Math.sin(now * 5) * .05);
         if (bonus) {
@@ -161,9 +191,12 @@
             pts.forEach(([x, y, jump], i) => { const pp = pts[i - 1]; if (i === 0 || jump || (pp && Math.hypot(pp[0] - x, pp[1] - y) > C * 1.5)) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
             if (pts.length === 1) ctx.lineTo(pts[0][0] + .01, pts[0][1]); ctx.stroke();
           };
+          ctx.save(); ctx.translate(2, 3.5); stroke(C * .82, 'rgba(0,15,5,.35)'); ctx.restore();
           stroke(C * .86, '#0b3a1c');
           stroke(C * .74, flash ? '#ff6b6b' : dead ? '#6f9a7e' : '#3fc46a');
           stroke(C * .4, flash ? '#ffb0b0' : dead ? '#9fc4ab' : '#7fe89c');
+          ctx.fillStyle = dead ? 'rgba(60,80,65,.35)' : 'rgba(12,90,40,.4)';
+          pts.forEach(([x, y], i) => { if (i) { ctx.beginPath(); ctx.arc(x + C * .08, y + C * .1, C * .1, 0, 7); ctx.fill(); } });
           ctx.save(); ctx.translate(-C * .1, -C * .14); stroke(C * .14, 'rgba(255,255,255,.45)'); ctx.restore();
           // head
           const [hx, hy] = pts[0], [dx, dy] = DIRS[dir];
@@ -181,6 +214,8 @@
           }
         }
         ctx.textAlign = 'center'; ctx.font = '700 15px "Segoe UI",sans-serif';
+        for (const p of sparks) { ctx.globalAlpha = Math.min(1, p.life * 2.5); ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); }
+        ctx.globalAlpha = 1;
         for (const p of pops) { ctx.globalAlpha = Math.min(1, p.life * 2); ctx.fillStyle = '#fff6a8'; ctx.fillText(p.txt, p.x * C + C / 2, p.y * C - (1 - p.life) * 26); }
         ctx.globalAlpha = 1;
         if (toastT > 0) {
@@ -201,6 +236,7 @@
           if (bonus) { bonus.t -= dt; if (bonus.t <= 0) bonus = null; }
         } else if (state === 'dying') { dieT -= dt; if (dieT <= 0) gameOver(); }
         for (const p of pops) p.life -= dt; pops = pops.filter(p => p.life > 0);
+        for (const p of sparks) { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .93; p.vy *= .93; } sparks = sparks.filter(p => p.life > 0);
         if (toastT > 0) toastT -= dt;
         draw();
       }

@@ -94,7 +94,10 @@
         for (let n = 0; n < grp.length; n++) for (const [a, b] of nbrs(...grp[n])) { const key = a + ',' + b; if (!seen.has(key) && grid[a]?.[b] === col) { seen.add(key); grp.push([a, b]); } }
         let popped = 0, fell = 0;
         if (grp.length >= 3) {
-          for (const [a, b] of grp) { anims.push({ t: 'pop', x: cx(a, b), y: cy(a), col, life: .28 }); grid[a][b] = -1; }
+          for (const [a, b] of grp) {
+            anims.push({ t: 'pop', x: cx(a, b), y: cy(a), col, life: .28 }); grid[a][b] = -1;
+            for (let i = 0; i < 5; i++) { const q = Math.random() * 7, v = 60 + Math.random() * 140; anims.push({ t: 'spark', x: cx(a, b), y: cy(a), vx: Math.cos(q) * v, vy: Math.sin(q) * v - 40, col, r: 1.6 + Math.random() * 2.2, life: .4 + Math.random() * .3 }); }
+          }
           popped = grp.length;
           // anything no longer hanging from the ceiling falls
           const keep = new Set(), st = [];
@@ -176,6 +179,14 @@
         let g = ctx.createLinearGradient(0, 0, 0, BH); g.addColorStop(0, '#13306a'); g.addColorStop(1, '#071636');
         ctx.fillStyle = g; ctx.fillRect(-10, 0, BW + 20, BH);
         ctx.fillStyle = 'rgba(160,210,255,.06)'; for (let i = 0; i < 22; i++) { ctx.beginPath(); ctx.arc((i * 73) % BW, (i * 131) % BH, 1 + (i % 3), 0, 7); ctx.fill(); }
+        { const tt = performance.now() / 1000; ctx.lineWidth = 1.2;
+          for (let i = 0; i < 10; i++) {
+            const r = 5 + (i % 4) * 5, y = BH + 30 - ((tt * (10 + (i % 3) * 6) + i * 97) % (BH + 60)), x = (i * 61 + 20) % BW + Math.sin(tt * .8 + i) * 10;
+            ctx.strokeStyle = 'rgba(170,220,255,.13)'; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke();
+            ctx.fillStyle = 'rgba(220,240,255,.12)'; ctx.beginPath(); ctx.arc(x - r * .35, y - r * .35, r * .25, 0, 7); ctx.fill();
+          } }
+        g = ctx.createRadialGradient(BW / 2, BH * .45, BW * .3, BW / 2, BH * .5, BW * .9); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,5,20,.45)');
+        ctx.fillStyle = g; ctx.fillRect(-10, 0, BW + 20, BH);
         // ceiling plate that comes down every few shots
         const ch = drop * ROWH;
         if (ch > 0) {
@@ -214,7 +225,8 @@
         }
         if (shot) ball(shot.x, shot.y, shot.col);
         for (const a of anims) {
-          if (a.t === 'pop') { const p = 1 - a.life / .28; ball(a.x, a.y, a.col, 1 + p * .5, 1 - p); }
+          if (a.t === 'spark') { ctx.globalAlpha = Math.min(1, a.life * 2.5); ctx.fillStyle = a.life > .45 ? '#fff' : PAL[a.col]; ctx.beginPath(); ctx.arc(a.x, a.y, a.r, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
+          else if (a.t === 'pop') { const p = 1 - a.life / .28; ball(a.x, a.y, a.col, 1 + p * .5, 1 - p); ctx.globalAlpha = 1 - p; ctx.strokeStyle = PAL[a.col]; ctx.lineWidth = 2.5 * (1 - p) + .5; ctx.beginPath(); ctx.arc(a.x, a.y, RAD * (1 + p * 1.1), 0, 7); ctx.stroke(); ctx.globalAlpha = 1; }
           else ball(a.x, a.y, a.col, 1, Math.min(1, a.life));
         }
         if (toastT > 0) {
@@ -244,7 +256,7 @@
         if (state === 'play' && (document.hidden || root.offsetParent === null || blocked())) pause(true);
         if (state === 'play') update(dt);
         else if (state === 'clear') { clearT -= dt; if (clearT <= 0) { level++; setupLevel(); state = 'play'; hud(); } }
-        for (const a of anims) { a.life -= dt; if (a.t === 'fall') { a.vy += 900 * dt; a.x += a.vx * dt; a.y += a.vy * dt; } }
+        for (const a of anims) { a.life -= dt; if (a.t === 'fall') { a.vy += 900 * dt; a.x += a.vx * dt; a.y += a.vy * dt; } else if (a.t === 'spark') { a.vy += 260 * dt; a.x += a.vx * dt; a.y += a.vy * dt; a.vx *= .96; } }
         anims = anims.filter(a => a.life > 0 && a.y < BH + 40);
         if (toastT > 0) toastT -= dt; if (shake > 0) shake -= dt;
         draw();

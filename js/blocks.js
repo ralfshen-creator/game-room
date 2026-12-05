@@ -73,7 +73,7 @@
 
       let board, cur, queue, bag, hold, canHold, score, lines, level, state = 'ready', fallT, lockT, resets, lowest, clearRows = [], clearT = 0;
       let cs = 28, mc = 17, dpr = 1, narrow = false, ghost = R.store.get('bk.ghost', true), best = R.store.get('bk.best', 0);
-      let soft = false, dir = 0, dasT = 0, raf = 0, last = performance.now(), sprites = new Map(), flash = 0;
+      let soft = false, dir = 0, dasT = 0, raf = 0, last = performance.now(), sprites = new Map(), flash = 0, parts = [];
       el.bs.textContent = best;
 
       const gInt = () => Math.max(.05, Math.pow(.82, level - 1));
@@ -124,6 +124,11 @@
         if (full.length) {
           const n = full.length; score += [0, 100, 300, 500, 800][n] * level;
           clearRows = full; clearT = .24; state = 'clear';
+          for (const y of full) for (let x = 0; x < W; x++) {
+            const c = COL[board[y][x]] || '#fff';
+            for (let i = 0; i < 2; i++) { const q = Math.random() * 7, v = (60 + Math.random() * 220) * cs / 28; parts.push({ x: (x + .5) * cs, y: (y - HID + .5) * cs, vx: Math.cos(q) * v, vy: Math.sin(q) * v - 80 * cs / 28, c, r: (1.5 + Math.random() * 2.5) * cs / 28, life: .5 + Math.random() * .45 }); }
+          }
+          if (n >= 2) { toast(['', '', '雙消！', '三消！', '四消！太強了'][n]); if (n === 4) flash = .2; }
           R.tune(n === 4 ? [523, 659, 784, 1047] : [659, 880].slice(0, Math.min(2, n)), .06, 'triangle', .05);
         } else { R.sfx(140, .05, 'triangle', .04); spawn(); }
         hud();
@@ -205,6 +210,8 @@
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         const g = ctx.createLinearGradient(0, 0, 0, cv.height); g.addColorStop(0, '#0d1f45'); g.addColorStop(1, '#050d22');
         ctx.fillStyle = g; ctx.fillRect(0, 0, cv.width, cv.height);
+        const gl = ctx.createRadialGradient(cv.width / 2, cv.height, 0, cv.width / 2, cv.height, cv.height * .8); gl.addColorStop(0, 'rgba(60,130,255,.18)'); gl.addColorStop(1, 'rgba(60,130,255,0)');
+        ctx.fillStyle = gl; ctx.fillRect(0, 0, cv.width, cv.height);
         ctx.strokeStyle = 'rgba(140,190,255,.08)'; ctx.lineWidth = 1;
         ctx.beginPath(); for (let x = 1; x < W; x++) { ctx.moveTo(x * cs * dpr + .5, 0); ctx.lineTo(x * cs * dpr + .5, bh * dpr); } for (let y = 1; y < H - HID; y++) { ctx.moveTo(0, y * cs * dpr + .5); ctx.lineTo(bw * dpr, y * cs * dpr + .5); } ctx.stroke();
         if (board) {
@@ -218,6 +225,8 @@
             drawPiece(ctx, cur.m, cur.t, cur.x * cs, (cur.y - HID) * cs, cs);
           }
         }
+        for (const p of parts) { ctx.globalAlpha = Math.min(1, p.life * 2.2); ctx.fillStyle = p.life > .7 ? '#fff' : p.c; ctx.fillRect((p.x - p.r) * dpr, (p.y - p.r) * dpr, p.r * 2 * dpr, p.r * 2 * dpr); }
+        ctx.globalAlpha = 1;
         if (flash > 0) { ctx.fillStyle = `rgba(170,220,255,${flash * 1.2})`; ctx.fillRect(0, 0, cv.width, cv.height); }
         if (toastT > 0) {
           ctx.globalAlpha = Math.min(1, toastT * 2); ctx.font = `700 ${cs * 1.1 * dpr}px "Segoe UI",sans-serif`; ctx.textAlign = 'center';
@@ -247,6 +256,7 @@
         if (state === 'play') update(dt);
         else if (state === 'clear') { clearT -= dt; if (clearT <= 0) finishClear(); }
         if (flash > 0) flash -= dt; if (toastT > 0) toastT -= dt;
+        if (parts.length) { for (const p of parts) { p.life -= dt; p.vy += 520 * dt * cs / 28; p.x += p.vx * dt; p.y += p.vy * dt; } parts = parts.filter(p => p.life > 0); }
         draw();
       }
 
