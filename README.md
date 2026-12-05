@@ -17,3 +17,7 @@ python -m http.server 8765
 ```
 
 最佳紀錄只存在瀏覽器的 localStorage。
+
+## 網址
+
+https://game-room.one-taiwan.com （GitHub Pages ＋ 自訂網域，`CNAME` 檔指定網域，HTTPS 由 GitHub 自動簽發）
