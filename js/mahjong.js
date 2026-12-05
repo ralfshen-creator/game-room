@@ -97,7 +97,7 @@
       host.innerHTML = '<div class="mj"><div class="mj-b"></div></div>';
       const root = host.firstChild, board = root.firstChild;
       let lay = R.store.get('mj.layout', 'pyramid'); if (!LAYOUTS[lay]) lay = 'pyramid';
-      let tiles = [], sel = null, hist = [], secs = 0, timer = 0, started = false, done = false, shuffles = 0, hintI = 0, hintT = 0, counted = false;
+      let tiles = [], sel = null, hist = [], secs = 0, timer = 0, started = false, done = false, shuffles = 0, hintI = 0, hintT = 0, nmT = 0, counted = false;
 
       // ---- rules ----
       const live = () => tiles.filter(t => t.on);
@@ -161,7 +161,7 @@
 
       function deal() {
         clearInterval(timer); started = false; done = false; secs = 0; sel = null; hist = []; shuffles = 0; counted = false;
-        root.querySelector('.mj-fx')?.remove();
+        clearTimeout(nmT); const fxc = root.querySelector('.mj-fx'); fxc?._stop?.(); fxc?.remove();
         const pos = LAYOUTS[lay].pos.map(p => ({ ...p })), pairs = R.shuffle(allPairs()).slice(0, pos.length / 2);
         const f = assign(pos, pairs);
         board.innerHTML = ''; maxZ = Math.max(...pos.map(p => p.z));
@@ -189,7 +189,8 @@
       function check() {
         const L = live();
         if (!L.length) return win();
-        if (!pairsOf(L).length) setTimeout(() => {
+        clearTimeout(nmT);
+        if (!pairsOf(L).length) nmT = setTimeout(() => {
           if (done || pairsOf(live()).length) return;
           api.dialog({ title: '沒有可配對的牌', html: '<p>目前沒有可以配對的牌。要把剩下的牌重新洗一次、復原一步，還是開新局？</p>', buttons: [{ label: '洗牌', act: shuffle }, { label: '復原一步', act: undo }, { label: '新局', act: deal }] });
         }, 350);
@@ -239,7 +240,7 @@
           if (now - t0 < 4200) raf = requestAnimationFrame(step); else c.remove();
         };
         raf = requestAnimationFrame(step);
-        c._stop = () => cancelAnimationFrame(raf);
+        c._stop = () => { called = true; cancelAnimationFrame(raf); };
       }
 
       board.addEventListener('click', e => {
@@ -273,7 +274,7 @@
       ]);
       const ro = new ResizeObserver(() => measure()); ro.observe(root);
       deal();
-      return { unmount() { clearInterval(timer); clearTimeout(hintT); ro.disconnect(); root.querySelector('.mj-fx')?._stop?.(); } };
+      return { unmount() { clearInterval(timer); clearTimeout(hintT); clearTimeout(nmT); ro.disconnect(); root.querySelector('.mj-fx')?._stop?.(); } };
     }
   };
 })();

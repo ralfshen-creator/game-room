@@ -41,7 +41,7 @@
         els = cards.map(c => { const e = mk('card back'); e.dataset.id = c.id; e._up = false; return e; });
       }
       function deal() {
-        stopFx(); clearInterval(timer); clearHint();
+        fxEnd = null; stopFx(); clearInterval(timer); clearHint();
         build();
         const d = R.shuffle(cards.slice());
         S = { t: Array.from({ length: COLS }, () => []), stock: [], done: [], score: 500, moves: 0 };

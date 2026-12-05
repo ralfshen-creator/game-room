@@ -23,7 +23,7 @@
     mount(host, api) {
       host.innerHTML = '<div class="fc"><div class="fc-b"></div><canvas class="fc-fx" hidden></canvas></div>';
       const wrap = host.firstChild, B = wrap.firstChild, fx = wrap.lastChild;
-      let S, hist = [], timer = null, secs = 0, started = false, done = false, geo, drag = null, auto = null, fxRaf = 0, fxEnd = null, hintT = 0, gameNo = 1, hintMove = null;
+      let S, hist = [], timer = null, secs = 0, started = false, done = false, geo, drag = null, auto = null, fxRaf = 0, fxEnd = null, hintT = 0, gameNo = 1, hintMove = null, chkT = 0;
       const seen = new Set();
       const sig = () => KEYS.map(k => S.p[k].map(c => c.id).join(',')).join('|');
       const after = m => { const from = S.p[m.k], to = S.p[m.t], L = from.splice(m.idx); to.push(...L); const r = sig(); to.splice(to.length - L.length); from.push(...L); return r; };
@@ -40,7 +40,7 @@
       const opp = (a, b) => R.isRed(a.s) !== R.isRed(b.s);
 
       function deal(n) {
-        stopFx(); clearInterval(auto); auto = null; clearInterval(timer); clearHint();
+        fxEnd = null; stopFx(); clearInterval(auto); auto = null; clearInterval(timer); clearHint(); clearTimeout(chkT);
         gameNo = n ?? Math.floor(Math.random() * 32000) + 1;
         const d = cards.slice(), rnd = rng(gameNo * 7919);
         for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; }
@@ -49,7 +49,7 @@
         hist = []; secs = 0; started = false; done = false;
         const st = R.store.get('fc.stats', { played: 0, won: 0, streak: 0, best: 0 }); st.played++; R.store.set('fc.stats', st);
         api.setTitle?.(`新接龍 — 第 ${gameNo} 局`);
-        layout(); stat(); setTimeout(check, 400);
+        layout(); stat(); chkT = setTimeout(check, 400);
       }
       const startT = () => { if (started || done) return; started = true; timer = setInterval(() => { secs++; stat(); }, 1000); };
       const stat = () => api.status([`第 ${gameNo} 局`, `移動：${S.moves} · 時間：${R.fmt(secs)}`, `剩 ${52 - fcount()} 張 · 可一次移動 ${capacity(false)} 張`]);
@@ -279,7 +279,7 @@
 
       const ro = new ResizeObserver(() => { if (!drag && S) layout(); }); ro.observe(wrap);
       deal();
-      return { unmount() { ro.disconnect(); clearInterval(timer); clearInterval(auto); clearTimeout(hintT); cancelAnimationFrame(fxRaf); fxEnd = null; } };
+      return { unmount() { ro.disconnect(); clearTimeout(chkT); clearInterval(timer); clearInterval(auto); clearTimeout(hintT); cancelAnimationFrame(fxRaf); fxEnd = null; } };
     }
   };
 })();

@@ -34,7 +34,7 @@
       const fcount = () => S.p.f0.length + S.p.f1.length + S.p.f2.length + S.p.f3.length;
 
       function deal() {
-        stopFx(); clearInterval(auto); auto = null; clearInterval(timer);
+        fxEnd = null; stopFx(); clearInterval(auto); auto = null; clearInterval(timer);
         const d = R.shuffle(cards.slice()); d.forEach(c => c.up = false);
         S = { p: {}, score: 0, passes: 0 }; KEYS.forEach(k => S.p[k] = []);
         for (let i = 0; i < 7; i++) for (let j = i; j < 7; j++) S.p['t' + j].push(d.pop());
