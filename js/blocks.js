@@ -25,7 +25,9 @@
 .bk.narrow .bk-top{display:flex;gap:6px;width:100%;justify-content:center}
 .bk.narrow .bk-side{display:contents}
 .bk.narrow .bk-box{padding:4px 7px}
-.bk.narrow .bk-box b{font-size:16px}
+.bk.narrow .bk-box{flex:none;text-align:center}
+.bk.narrow .bk-box b{font-size:16px;min-width:3.4em}
+@media (max-width:520px){.bk.narrow .bk-ln{display:none}}
 .bk.narrow .bk-keys,.bk.narrow .bk-best,.bk.narrow .bk-lv{display:none}
 .bk:not(.narrow) .bk-top{display:contents}
 .bk .l{order:1}.bk-well{order:2}.bk .r{order:3}.bk-pad{order:4}
@@ -54,7 +56,7 @@
     mount(host, api) {
       host.innerHTML = `<div class="bk">
 <div class="bk-top">
-<div class="bk-side l"><div class="bk-box"><small>保留</small><canvas class="hold"></canvas></div><div class="bk-box"><small>分數</small><b class="sc">0</b></div><div class="bk-box"><small>行數</small><b class="ln">0</b></div><div class="bk-box bk-lv"><small>等級</small><b class="lv">1</b></div></div>
+<div class="bk-side l"><div class="bk-box"><small>保留</small><canvas class="hold"></canvas></div><div class="bk-box"><small>分數</small><b class="sc">0</b></div><div class="bk-box bk-ln"><small>行數</small><b class="ln">0</b></div><div class="bk-box bk-lv"><small>等級</small><b class="lv">1</b></div></div>
 <div class="bk-side r"><div class="bk-box"><small>下一個</small><canvas class="next"></canvas></div><div class="bk-box bk-best"><small>最高分</small><b class="bs">0</b></div>
 <div class="bk-keys"><kbd>←</kbd><kbd>→</kbd> 移動　<kbd>↓</kbd> 加速<br><kbd>空白</kbd> / <kbd>↑</kbd> 直接落下<br><kbd>Z</kbd> 左轉　<kbd>X</kbd> / <kbd>W</kbd> 右轉<br><kbd>A</kbd> / <kbd>Q</kbd> 轉 180°<br><kbd>C</kbd> / <kbd>Shift</kbd> 保留　<kbd>P</kbd> 暫停</div></div>
 </div>

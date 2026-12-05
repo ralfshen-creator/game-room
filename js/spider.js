@@ -213,7 +213,7 @@
         if (!c.up) return;
         if (!runOk(p, idx)) { ce.classList.remove('nope'); void ce.offsetWidth; ce.classList.add('nope'); return; }
         drag = { c, k, idx, list: p.slice(idx), sx: e.clientX, sy: e.clientY, dx: 0, dy: 0, moved: false, id: e.pointerId };
-        B.setPointerCapture(e.pointerId); e.preventDefault();
+        try { B.setPointerCapture(e.pointerId); } catch (_) { } e.preventDefault();
       });
       B.addEventListener('pointermove', e => {
         if (!drag || e.pointerId !== drag.id) return;

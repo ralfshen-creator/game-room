@@ -432,10 +432,10 @@
       addEventListener('keydown', kd); addEventListener('keyup', ku);
       const pad = root.querySelector('.pb-pad'), held = new Map();
       const act = (k, on) => { if (k === 'l') flip(0, on); else if (k === 'r') flip(1, on); else plunge(on); };
-      pad.addEventListener('pointerdown', e => { const bt = e.target.closest('button'); if (!bt) return; e.preventDefault(); bt.setPointerCapture(e.pointerId); bt.classList.add('on'); held.set(e.pointerId, bt.dataset.b); act(bt.dataset.b, true); });
+      pad.addEventListener('pointerdown', e => { const bt = e.target.closest('button'); if (!bt) return; e.preventDefault(); try { bt.setPointerCapture(e.pointerId); } catch (_) { } bt.classList.add('on'); held.set(e.pointerId, bt.dataset.b); act(bt.dataset.b, true); });
       const padUp = e => { const k = held.get(e.pointerId); if (!k) return; held.delete(e.pointerId); pad.querySelector(`[data-b=${k}]`).classList.remove('on'); act(k, false); };
       pad.addEventListener('pointerup', padUp); pad.addEventListener('pointercancel', padUp);
-      cv.addEventListener('pointerdown', e => { e.preventDefault(); cv.setPointerCapture(e.pointerId); const r = cv.getBoundingClientRect(), k = (e.clientX - r.left) < r.width / 2 ? 'l' : 'r'; held.set(e.pointerId, k); act(k, true); });
+      cv.addEventListener('pointerdown', e => { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (_) { } const r = cv.getBoundingClientRect(), k = (e.clientX - r.left) < r.width / 2 ? 'l' : 'r'; held.set(e.pointerId, k); act(k, true); });
       const cvUp = e => { const k = held.get(e.pointerId); if (!k) return; held.delete(e.pointerId); act(k, false); };
       cv.addEventListener('pointerup', cvUp); cv.addEventListener('pointercancel', cvUp);
       cv.addEventListener('contextmenu', e => e.preventDefault());

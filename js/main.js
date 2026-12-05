@@ -60,7 +60,8 @@
   document.addEventListener('pointerdown', e => { if (!smenu.hidden && !smenu.contains(e.target) && !e.target.closest('#start')) { smenu.hidden = true; $('#start').classList.remove('on'); } });
 
   // window state
-  let cur = null, inst = null, maxed = false, moved = false, menus = [], dd = null, ddIdx = -1;
+  // touch screens (tablets included) open games full screen; the maximize button still toggles
+  let cur = null, inst = null, maxed = matchMedia('(pointer: coarse)').matches, moved = false, menus = [], dd = null, ddIdx = -1;
   const api = {
     setMenu(m) { menus = m; mb.innerHTML = m.map((x, i) => `<button data-i="${i}">${x.label}</button>`).join(''); },
     status(a) { a = [].concat(a); sbs.forEach((d, i) => d.textContent = a[i] || ''); },
@@ -128,7 +129,7 @@
   $('.tb', win).addEventListener('pointerdown', e => {
     if (e.target.closest('button') || win.classList.contains('max')) return;
     const sx = e.clientX - win.offsetLeft, sy = e.clientY - win.offsetTop, tb = e.currentTarget;
-    tb.setPointerCapture(e.pointerId);
+    try { tb.setPointerCapture(e.pointerId); } catch (_) { }
     const mv = ev => { moved = true; win.style.left = Math.min(Math.max(-win.offsetWidth + 80, ev.clientX - sx), desk.clientWidth - 80) + 'px'; win.style.top = Math.min(Math.max(0, ev.clientY - sy), desk.clientHeight - 30) + 'px'; };
     const up = () => { tb.removeEventListener('pointermove', mv); tb.removeEventListener('pointerup', up); tb.removeEventListener('pointercancel', up); };
     tb.addEventListener('pointermove', mv); tb.addEventListener('pointerup', up); tb.addEventListener('pointercancel', up);

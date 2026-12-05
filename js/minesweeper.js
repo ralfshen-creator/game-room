@@ -2,7 +2,7 @@
 (() => {
   const R = Retro;
   R.css(`
-.ms{display:inline-block;padding:10px;background:linear-gradient(#e9f0f8,#cfdbea);--cs:26px}
+.ms{display:block;width:max-content;margin:0 auto;padding:10px;background:linear-gradient(#e9f0f8,#cfdbea);--cs:26px}
 .ms-top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;margin-bottom:10px;background:linear-gradient(#fdfeff,#e2eaf4);border-color:#9fb1c8;border-radius:5px}
 .ms .led{border-radius:4px;background:linear-gradient(#07111f,#122540);color:#7fe3ff;text-shadow:0 0 6px rgba(80,200,255,.7);box-shadow:inset 0 2px 4px rgba(0,0,0,.8)}
 .ms-mid{display:flex;gap:6px}
@@ -39,7 +39,7 @@
       const stat = () => api.status([`${LV[lv].n} · ${C}×${Rw} · ${M} 顆雷`, state === 'won' ? '過關！' : state === 'over' ? '踩到地雷了' : flagMode ? '插旗模式' : '']);
       function size() {
         const a = api.avail();
-        const cs = Math.max(18, Math.min(32, Math.floor(Math.min((a.w - 34) / C, (a.h - 92) / Rw))));
+        const cs = Math.max(18, Math.min(matchMedia('(pointer: coarse)').matches ? 56 : 32, Math.floor(Math.min((a.w - 34) / C, (a.h - 92) / Rw))));
         ms.style.setProperty('--cs', cs + 'px');
       }
       function init() {

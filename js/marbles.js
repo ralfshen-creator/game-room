@@ -383,7 +383,8 @@
       // ---- sizing ----
       function fit() {
         const W = stage.clientWidth, H = stage.clientHeight; if (!W || !H) return;
-        const port = H > W * 1.15;
+        // use whichever board orientation comes out bigger on this screen
+        const port = Math.min((W - 16) / 520, (H - 12) / 640) > Math.min((W - 16) / 640, (H - 12) / 520) * 1.05;
         if (port !== portrait) {
           portrait = port; [BW, BH] = portrait ? [520, 640] : [640, 520];
           track = TRACKS[portrait ? 'port' : 'land'][ti]; ang = Math.PI / 2 - ang;

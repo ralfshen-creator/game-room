@@ -190,7 +190,7 @@
         if (!c.up) { if (k[0] === 't' && idx === p.length - 1) { push(); c.up = true; S.score += 5; startT(); layout(); stat(); } return; }
         if ((k === 'waste' || k[0] === 'f') && idx !== p.length - 1) return;
         drag = { c, k, idx, list: p.slice(idx), sx: e.clientX, sy: e.clientY, dx: 0, dy: 0, moved: false, id: e.pointerId };
-        B.setPointerCapture(e.pointerId); e.preventDefault();
+        try { B.setPointerCapture(e.pointerId); } catch (_) { } e.preventDefault();
       });
       B.addEventListener('pointermove', e => {
         if (!drag || e.pointerId !== drag.id) return;
