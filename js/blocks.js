@@ -46,6 +46,7 @@
   const DAS = .16, ARR = .045, LOCK = .5, MAXRESET = 15;
   const rotCW = m => m[0].map((_, i) => m.map(r => r[i]).reverse());
   const rotCCW = m => m[0].map((_, i) => m.map(r => r[r.length - 1 - i]));
+  const rot180 = m => m.slice().reverse().map(r => r.slice().reverse());
   const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16), f = v => Math.round(k > 0 ? v + (255 - v) * k : v * (1 + k)); return `rgb(${f(n >> 16)},${f(n >> 8 & 255)},${f(n & 255)})`; };
 
   Games.blocks = {
@@ -55,7 +56,7 @@
 <div class="bk-top">
 <div class="bk-side l"><div class="bk-box"><small>保留</small><canvas class="hold"></canvas></div><div class="bk-box"><small>分數</small><b class="sc">0</b></div><div class="bk-box"><small>行數</small><b class="ln">0</b></div><div class="bk-box bk-lv"><small>等級</small><b class="lv">1</b></div></div>
 <div class="bk-side r"><div class="bk-box"><small>下一個</small><canvas class="next"></canvas></div><div class="bk-box bk-best"><small>最高分</small><b class="bs">0</b></div>
-<div class="bk-keys"><kbd>←</kbd><kbd>→</kbd> 移動　<kbd>↓</kbd> 加速<br><kbd>↑</kbd> / <kbd>X</kbd> 右轉　<kbd>Z</kbd> 左轉<br><kbd>空白</kbd> 直接落下<br><kbd>C</kbd> 保留　<kbd>P</kbd> 暫停</div></div>
+<div class="bk-keys"><kbd>←</kbd><kbd>→</kbd> 移動　<kbd>↓</kbd> 加速<br><kbd>空白</kbd> / <kbd>↑</kbd> 直接落下<br><kbd>Z</kbd> 左轉　<kbd>X</kbd> / <kbd>W</kbd> 右轉<br><kbd>A</kbd> / <kbd>Q</kbd> 轉 180°<br><kbd>C</kbd> / <kbd>Shift</kbd> 保留　<kbd>P</kbd> 暫停</div></div>
 </div>
 <div class="bk-well"><canvas class="bd"></canvas><div class="bk-ov"></div></div>
 <div class="bk-pad"><button class="hd" data-b="hold">保留</button><button data-b="left">◀</button><button data-b="down">▼</button><button data-b="right">▶</button><button data-b="cw">⟳</button><button class="hd" data-b="drop">落下</button></div>
@@ -95,9 +96,9 @@
         if (state !== 'play' || collide(cur.m, cur.x + dx, cur.y)) return false;
         cur.x += dx; afterMove(); R.sfx(300, .02, 'square', .02); return true;
       }
-      function rotate(cw) {
+      function rotate(how) {
         if (state !== 'play' || cur.t === 'O') return;
-        const m = cw ? rotCW(cur.m) : rotCCW(cur.m);
+        const m = how === 'cw' ? rotCW(cur.m) : how === 'ccw' ? rotCCW(cur.m) : rot180(cur.m);
         for (const [dx, dy] of KICKS) if (!collide(m, cur.x + dx, cur.y + dy)) { cur.m = m; cur.x += dx; cur.y += dy; afterMove(); R.sfx(520, .03, 'triangle', .03); return; }
       }
       function hardDrop() {
@@ -251,8 +252,7 @@
         if (state !== 'play') return;
         if (a === 'left' || a === 'right') { const d = a === 'left' ? -1 : 1; move(d); dir = d; dasT = -DAS; }
         else if (a === 'down') soft = true;
-        else if (a === 'cw') rotate(true);
-        else if (a === 'ccw') rotate(false);
+        else if (a === 'cw' || a === 'ccw' || a === '180') rotate(a);
         else if (a === 'drop') hardDrop();
         else if (a === 'hold') doHold();
       };
@@ -260,7 +260,8 @@
         if ((a === 'left' && dir === -1) || (a === 'right' && dir === 1)) dir = 0;
         if (a === 'down') { soft = false; hud(); }
       };
-      const KEYMAP = { ArrowLeft: 'left', ArrowRight: 'right', ArrowDown: 'down', ArrowUp: 'cw', x: 'cw', X: 'cw', z: 'ccw', Z: 'ccw', ' ': 'drop', c: 'hold', C: 'hold', Shift: 'hold', Enter: 'start' };
+      // left hand: Z ccw, X/W cw, A/Q 180, C/Shift hold; right hand: arrows move / soft drop, Space or Up hard drop
+      const KEYMAP = { ArrowLeft: 'left', ArrowRight: 'right', ArrowDown: 'down', ArrowUp: 'drop', ' ': 'drop', z: 'ccw', Z: 'ccw', x: 'cw', X: 'cw', w: 'cw', W: 'cw', a: '180', A: '180', q: '180', Q: '180', c: 'hold', C: 'hold', Shift: 'hold', Enter: 'start' };
       const kd = e => {
         if (blocked() || e.ctrlKey || e.metaKey || e.altKey) return;
         const a = KEYMAP[e.key]; if (!a) return;
@@ -301,7 +302,7 @@
 <li>方塊堆到頂端就結束。每消 10 行升一級，落下速度會變快。</li>
 <li>一次消越多行分數越高：1 行 100、2 行 300、3 行 500、4 行 800（再乘上等級）。</li>
 <li>「保留」可以把目前的方塊先收起來，之後再換出來用，每個方塊只能保留一次。</li>
-<li>鍵盤：← → 移動、↓ 加速、↑ 或 X 右轉、Z 左轉、空白鍵直接落下、C 保留、P 暫停。</li>
+<li>鍵盤（左手轉、右手移）：Z 左轉、X 或 W 右轉、A 或 Q 轉 180°、C 或 Shift 保留；← → 移動、↓ 加速、空白鍵或 ↑ 直接落下；P 暫停。</li>
 <li>手機：使用畫面下方的按鈕，按住 ◀ ▶ ▼ 會連續移動。</li></ul>`
       });
       const stats = () => { const st = R.store.get('bk.stats', { played: 0, lines: 0 }); api.dialog({ title: '方塊雨紀錄', html: `<table><tr><td>最高分</td><td>${best}</td></tr><tr><td>玩過局數</td><td>${st.played}</td></tr><tr><td>總共消掉</td><td>${st.lines} 行</td></tr></table>`, buttons: [{ label: '確定' }, { label: '清除紀錄', act: () => { R.store.set('bk.stats', { played: 0, lines: 0 }); R.store.set('bk.best', 0); best = 0; el.bs.textContent = 0; hud(); } }] }); };
