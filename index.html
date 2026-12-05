@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>懷舊遊戲間</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&family=VT323&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful nostalgia — a glossy late-2000s home PC
+   IDEA: an Aero-glass desktop: translucent blue windows over a luminous blue wallpaper, games inside
+   PICTURE: the game window itself, large and centred on the desktop
+   COLOUR/TYPE: deep-blue wallpaper, frosted glass chrome, #f0f0f0 panels, sky-blue hover; Noto Sans TC, VT323 for LED digits
+   LAYOUT: desktop icons in a left column, one game window, dark glass taskbar along the bottom */
+:root{color-scheme:light;--chrome:#f0f0f0;--title:#1e5fa8;--hov:linear-gradient(#f2f8fe,#d8eafb);--hovb:#a8d0f3;--ink:#111}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#0b3f86;color:var(--ink);font:14px/1.45 "Noto Sans TC","Segoe UI",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit}
+.bv{background:#f5f6f7;border:1px solid #979797;box-shadow:3px 3px 6px rgba(0,0,0,.3)}
+.bv-in{background:#fff;border:1px solid;border-color:#8e8f8f #dbdfe6 #e3e9ef #abadb3;border-radius:2px}
+.btn{padding:4px 14px;min-height:32px;cursor:pointer;background:linear-gradient(#f3f3f3,#ebebeb 50%,#dddddd 51%,#cfcfcf);border:1px solid #707070;border-radius:3px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.75);color:#000}
+.btn:hover:not(:disabled){background:linear-gradient(#eaf6fd,#d9f0fc 50%,#bee6fd 51%,#a7d9f5);border-color:#3c7fb1}
+.btn:active:not(:disabled),.btn.on,.btn[aria-pressed=true]{background:linear-gradient(#e5f4fc,#c4e5f6 50%,#98d1ef 51%,#68b3db);border-color:#2c628b;box-shadow:inset 1px 1px 2px rgba(0,0,0,.3)}
+.btn:disabled{color:#838383;background:#f4f4f4;border-color:#adb2b5;box-shadow:none;cursor:default}
+.btn:focus-visible,.tile:focus-visible,.icon:focus-visible{outline:1px dotted #000;outline-offset:-4px}
+#desk{position:fixed;inset:0 0 42px 0;overflow:hidden;background:radial-gradient(ellipse 60% 45% at 58% 46%,rgba(120,210,255,.55),rgba(120,210,255,0) 70%),conic-gradient(from 200deg at 58% 46%,rgba(255,255,255,0) 0 8%,rgba(255,255,255,.08) 10%,rgba(255,255,255,0) 13% 30%,rgba(255,255,255,.07) 33%,rgba(255,255,255,0) 37% 60%,rgba(255,255,255,.06) 63%,rgba(255,255,255,0) 67%),radial-gradient(ellipse at 58% 46%,#2a8fde 0,#1662b8 32%,#0b3f86 66%,#05224f 100%)}
+#desk::after{content:"懷舊遊戲間";position:absolute;right:28px;bottom:16px;font:700 clamp(28px,6vw,64px)/1 "Noto Sans TC",sans-serif;color:rgba(255,255,255,.1);text-shadow:0 0 30px rgba(140,210,255,.35);pointer-events:none}
+#icons{position:absolute;top:10px;left:8px;display:grid;grid-auto-flow:column;grid-template-rows:repeat(auto-fill,96px);gap:4px;height:calc(100% - 20px)}
+.icon{width:86px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 2px;background:none;border:1px solid transparent;border-radius:3px;color:#fff;cursor:pointer}
+.icon svg{width:46px;height:46px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+.icon span{padding:0 3px;text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.6);font-size:13px}
+.icon:hover,.icon:focus{background:linear-gradient(rgba(255,255,255,.28),rgba(255,255,255,.12));border-color:rgba(255,255,255,.45);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+/* windows: Aero glass */
+.win{position:absolute;display:flex;flex-direction:column;padding:0 8px 8px;border:1px solid rgba(0,0,0,.7);border-radius:9px 9px 7px 7px;background:linear-gradient(110deg,transparent 0 16%,rgba(255,255,255,.3) 21%,transparent 29% 52%,rgba(255,255,255,.2) 56%,transparent 63%),linear-gradient(180deg,rgba(190,220,248,.8),rgba(120,165,215,.74) 45%,rgba(98,143,198,.8));-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4);box-shadow:inset 0 0 0 1px rgba(255,255,255,.6),0 12px 36px rgba(0,0,0,.55);z-index:5}
+.win[hidden]{display:none}
+.win.max{left:0!important;top:0!important;width:100%!important;height:100%!important;border-radius:0;padding:0 4px 4px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.6)}
+.tb{display:flex;align-items:flex-start;gap:0;height:31px;padding:0 0 0 2px;color:#0b1a2b;font-size:15px;text-shadow:0 0 10px #fff,0 0 5px #fff,0 0 2px #fff;cursor:default;touch-action:none;flex:none}
+.tb .t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb .ti,.tb .t{align-self:center;margin-right:7px}
+.tb .ti svg{width:18px;height:18px;display:block}
+.tbtn{width:27px;height:20px;padding:0;display:grid;place-items:center;color:#fff;font:700 13px/1 Arial,sans-serif;text-shadow:0 0 3px #000,0 0 1px #000;cursor:pointer;border:1px solid rgba(15,25,45,.8);border-top:0;background:linear-gradient(180deg,rgba(255,255,255,.6),rgba(255,255,255,.22) 48%,rgba(60,95,140,.3) 52%,rgba(190,225,255,.5));box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
+.tbtn+.tbtn{border-left:0}
+.tbtn:first-of-type{border-bottom-left-radius:5px}
+.tbtn:last-of-type{width:46px;border-bottom-right-radius:5px;background:linear-gradient(180deg,#eaa999,#d8735d 48%,#c3391c 52%,#d75f3c 80%,#f0a27e)}
+.tbtn:hover{filter:brightness(1.2) saturate(1.2)}
+.tbtn:active{filter:brightness(.85)}
+.menubar{display:flex;flex-wrap:wrap;padding:2px;flex:none;position:relative;background:linear-gradient(#fdfeff,#e4ecf7);border:1px solid rgba(0,0,0,.5);border-bottom:1px solid #b6c3d4}
+.menubar>button{background:none;border:1px solid transparent;border-radius:3px;padding:2px 9px;cursor:pointer;color:#000}
+.menubar>button:hover,.menubar>button.open{background:linear-gradient(#fafdff,#d4e8fb);border-color:#99c6ee}
+.dd{position:absolute;z-index:60;min-width:190px;padding:2px}
+.dd button{display:flex;gap:24px;justify-content:space-between;width:100%;padding:5px 14px 5px 26px;background:none;border:1px solid transparent;border-radius:3px;text-align:left;cursor:pointer;position:relative}
+.dd button:hover:not(:disabled){background:var(--hov);border-color:var(--hovb)}
+.dd button:disabled{color:#888;cursor:default}
+.dd button.chk::before{content:"";position:absolute;left:9px;top:50%;width:5px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:translate(0,-65%) rotate(45deg)}
+.dd kbd{font:inherit;opacity:.8}
+.dd hr{border:0;border-top:1px solid #e0e0e0;border-bottom:1px solid #fff;margin:3px 2px 3px 26px}
+.wb{flex:1;position:relative;overflow:hidden;min-height:0;background:#000;border-left:1px solid rgba(0,0,0,.5);border-right:1px solid rgba(0,0,0,.5)}
+.win.fit .wb{flex:none;overflow:auto;background:var(--chrome)}
+.win.fit.max .wb{flex:1}
+.sb{display:flex;flex:none;background:linear-gradient(#f4f7fb,#dde5ef);border:1px solid rgba(0,0,0,.5);border-top-color:#9fb0c5;border-radius:0 0 3px 3px}
+.sb>div{flex:1;padding:1px 8px;border-right:1px solid #b9c5d4;color:#1b2a3d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;min-height:22px}
+.sb>div:last-child{border-right:0}
+.sb>div:empty{display:none}
+/* dialogs */
+.veil{position:absolute;inset:0;z-index:80;display:grid;place-items:center;background:rgba(0,10,30,.22);padding:12px}
+.dlg{position:relative;max-width:min(460px,100%);min-width:min(300px,100%)}
+.dbody{padding:16px 16px 6px;background:#fff;border:1px solid rgba(0,0,0,.5);border-bottom:0;font-size:15px;max-height:60vh;overflow:auto}
+.dbody p{margin:0 0 10px}
+.dbody table{border-collapse:collapse;width:100%;background:#fff;margin:4px 0 10px}
+.dbody th,.dbody td{border:1px solid #ccd5e0;padding:4px 8px;text-align:right;font-variant-numeric:tabular-nums}
+.dbody th{background:linear-gradient(#fff,#eef3f9)}
+.dbody th:first-child,.dbody td:first-child{text-align:left}
+.dbody ul{margin:0 0 10px;padding-left:20px}
+.dbody input{font:inherit;font-size:16px;width:100%;padding:6px 8px;margin:4px 0 10px;border:1px solid;border-color:#abadb3 #dbdfe6 #e3e9ef #e2e3ea;border-radius:2px;background:#fff}
+.dbody input:focus{outline:0;border-color:#3d7bad #a4c9e3 #b7d9ed #b5cfe7}
+.dbtns{display:flex;justify-content:flex-end;gap:8px;padding:10px 12px;flex-wrap:wrap;background:#f0f0f0;border:1px solid rgba(0,0,0,.5);border-top:1px solid #dfdfdf;border-radius:0 0 3px 3px}
+.dbtns .btn{min-width:96px}
+/* taskbar: dark glass */
+#bar{position:fixed;left:0;right:0;bottom:0;height:42px;display:flex;align-items:center;gap:4px;padding:0 4px 0 2px;background:linear-gradient(rgba(255,255,255,.22),rgba(255,255,255,.06) 50%,rgba(0,0,0,0) 51%),linear-gradient(rgba(60,85,120,.82),rgba(18,30,52,.9));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid rgba(255,255,255,.4);box-shadow:0 -1px 0 rgba(0,0,0,.6);z-index:90;color:#fff}
+#start{width:52px;height:42px;display:grid;place-items:center;padding:0;background:none;border:0;cursor:pointer}
+#start::before{content:"";grid-area:1/1;width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 50% 30%,rgba(255,255,255,.75),rgba(255,255,255,0) 45%),radial-gradient(circle at 50% 80%,#7fd6ff,#1d73c9 55%,#0a3b78);border:1px solid rgba(0,20,50,.8);box-shadow:inset 0 0 0 1px rgba(255,255,255,.5),0 0 8px rgba(80,180,255,.5)}
+#start:hover::before,#start.on::before{box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),0 0 14px rgba(130,220,255,.95);filter:brightness(1.15)}
+#start svg{grid-area:1/1;width:22px;height:22px;position:relative;filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}
+#start span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#tasks{flex:1;display:flex;gap:4px;overflow:hidden}
+#tasks .btn{display:flex;align-items:center;gap:6px;height:36px;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;color:#fff;text-shadow:0 1px 2px #000;border:1px solid rgba(0,0,0,.6);border-radius:3px;background:linear-gradient(rgba(255,255,255,.25),rgba(255,255,255,.08) 50%,rgba(255,255,255,.02) 51%,rgba(255,255,255,.12));box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+#tasks .btn.on{background:linear-gradient(rgba(255,255,255,.38),rgba(255,255,255,.15) 50%,rgba(140,200,255,.12) 51%,rgba(140,210,255,.35))}
+#tasks .btn:hover{filter:brightness(1.2)}
+#tasks .btn svg{width:20px;height:20px;flex:none}
+#tray{display:flex;align-items:center;gap:6px;height:42px;padding:0 10px;font-variant-numeric:tabular-nums;color:#fff;background:none;border:0;border-left:1px solid rgba(0,0,0,.4);box-shadow:-1px 0 rgba(255,255,255,.15);border-radius:0}
+#tray button{background:none;border:0;padding:4px;cursor:pointer;display:grid;border-radius:3px}
+#tray button:hover{background:rgba(255,255,255,.15)}
+#tray svg{width:20px;height:20px}
+#tray svg path[fill="#222"]{fill:#fff}#tray svg path[stroke="#222"]{stroke:#fff}
+#smenu{position:fixed;left:2px;bottom:44px;z-index:95;display:flex;width:380px;max-width:calc(100vw - 4px);padding:8px;border:1px solid rgba(0,0,0,.75);border-radius:8px;background:linear-gradient(110deg,transparent 0 30%,rgba(255,255,255,.18) 36%,transparent 46%),linear-gradient(rgba(70,105,150,.88),rgba(25,45,80,.92));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),0 8px 30px rgba(0,0,0,.6)}
+#smenu[hidden]{display:none}
+#smenu .side{order:2;width:120px;padding:12px 6px 12px 12px;color:#fff;font-weight:700;font-size:15px;text-shadow:0 1px 3px #000}
+#smenu .its{flex:1;padding:4px;background:#fff;border:1px solid rgba(0,0,0,.6);border-radius:4px;box-shadow:inset 0 0 0 1px #d8e2ee}
+#smenu button{display:flex;align-items:center;gap:10px;width:100%;padding:5px 8px;background:none;border:1px solid transparent;border-radius:3px;text-align:left;cursor:pointer}
+#smenu button:hover{background:var(--hov);border-color:var(--hovb)}
+#smenu button svg{width:30px;height:30px}
+#smenu hr{border:0;border-top:1px solid #e0e6ee;margin:4px 2px}
+/* launcher */
+.home{display:grid;grid-template-columns:repeat(2,minmax(0,280px));gap:10px;padding:14px;background:linear-gradient(#ffffff,#e9f0f8)}
+.tile{display:grid;grid-template-columns:64px 1fr;grid-template-rows:auto auto 1fr;column-gap:12px;row-gap:2px;padding:12px;text-align:left;cursor:pointer;background:rgba(255,255,255,.7);border:1px solid #d9e2ec;border-radius:5px;min-height:44px}
+.tile:hover{background:var(--hov);border-color:var(--hovb);box-shadow:inset 0 0 0 1px rgba(255,255,255,.8)}
+.tile .ic{grid-row:1/4}.tile .ic svg{width:64px;height:64px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+.tile b{font-size:18px;color:var(--title)}
+.tile span:not(.ic){font-size:14px}
+.tile small{font-size:13px;color:#5a6577;align-self:end}
+@media(max-width:600px){.home{grid-template-columns:minmax(0,1fr)}#icons{display:none}#desk::after{display:none}#smenu .side{display:none}}
+/* shared playing cards */
+.card{position:absolute;left:0;top:0;width:var(--cw);height:calc(var(--cw)*1.4);border-radius:calc(var(--cw)*.07);background:#fff;border:1px solid #2b2b2b;box-shadow:0 1px 2px rgba(0,0,0,.4);color:#141414;font-size:calc(var(--cw)*.19);overflow:hidden}
+.card.red{color:#c8102e}
+.card svg{fill:currentColor;display:block}
+.c-cor{position:absolute;left:3%;top:2.5%;width:1.15em;display:flex;flex-direction:column;align-items:center;line-height:1}
+.c-cor b{font:700 1em/1 Georgia,"Times New Roman",serif;letter-spacing:-.06em;white-space:nowrap}
+.c-cor svg{width:.78em;height:.78em;margin-top:.12em}
+.c-br{left:auto;top:auto;right:3%;bottom:2.5%;transform:rotate(180deg)}
+.c-mid{position:absolute;inset:13% 25%}
+.c-mid i{position:absolute;width:36%;transform:translate(-50%,-50%)}
+.c-mid i.f{transform:translate(-50%,-50%) rotate(180deg)}
+.c-mid i svg{width:100%;height:auto}
+.c-ace{position:absolute;inset:0;display:grid;place-items:center}.c-ace svg{width:78%;height:auto}
+.c-pic{position:absolute;inset:-2% -6%;border:2px solid currentColor;border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:repeating-linear-gradient(135deg,rgba(0,0,0,.05) 0 3px,transparent 3px 7px)}
+.c-pic span{font:700 2.3em/1 Georgia,serif}
+.c-pic svg{width:42%;height:auto}
+.card.back{background:#fff}
+.card.back::after{content:"";position:absolute;inset:5%;border-radius:calc(var(--cw)*.04);background:repeating-linear-gradient(45deg,rgba(255,255,255,.2) 0 2px,transparent 2px 7px),repeating-linear-gradient(-45deg,rgba(255,255,255,.2) 0 2px,transparent 2px 7px),radial-gradient(circle at 50% 50%,#d3343e,#8e1622)}
+.led{font:32px/1 VT323,"Courier New",monospace;background:#140000;color:#ff2c1c;padding:1px 5px 0;text-shadow:0 0 6px rgba(255,44,28,.6);font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="desk">
+  <div id="icons"></div>
+  <div class="win" id="win" hidden>
+    <div class="tb"><span class="ti"></span><span class="t"></span><button class="tbtn" data-a="min" aria-label="最小化">_</button><button class="tbtn" data-a="max" aria-label="最大化">□</button><button class="tbtn" data-a="close" aria-label="關閉">×</button></div>
+    <div class="menubar"></div>
+    <div class="wb"></div>
+    <div class="sb"><div></div><div></div><div></div></div>
+  </div>
+</div>
+<div id="smenu" class="bv" hidden><div class="side">懷舊遊戲間</div><div class="its"></div></div>
+<div id="bar">
+  <button id="start" aria-haspopup="true" aria-label="開始"><svg viewBox="0 0 20 20"><path d="M10 2.5l2.2 4.6 5 .6-3.7 3.4 1 5L10 13.6l-4.5 2.5 1-5L2.8 7.7l5-.6z" fill="#fff"/></svg><span>開始</span></button>
+  <div id="tasks"></div>
+  <div id="tray"><button id="mute" aria-label="音效開關"></button><span id="clock"></span></div>
+</div>
+<script src="js/common.js"></script>
+<script src="js/solitaire.js"></script>
+<script src="js/spider.js"></script>
+<script src="js/freecell.js"></script>
+<script src="js/mahjong.js"></script>
+<script src="js/hearts.js"></script>
+<script src="js/minesweeper.js"></script>
+<script src="js/pinball.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

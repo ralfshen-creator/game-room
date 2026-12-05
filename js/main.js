@@ -1,0 +1,171 @@
+// Desktop + window manager
+{
+  const R = Retro, P = R.SUIT;
+  const $ = (s, r = document) => r.querySelector(s);
+  const desk = $('#desk'), win = $('#win'), wb = $('.wb', win), mb = $('.menubar', win), sbs = [...$('.sb', win).children];
+  const tEl = $('.tb .t', win), tiEl = $('.tb .ti', win), tasks = $('#tasks'), smenu = $('#smenu');
+
+  const ICON = {
+    home: `<svg viewBox="0 0 64 64"><rect x="6" y="14" width="52" height="38" rx="3" fill="#c3c3c3" stroke="#222" stroke-width="2"/><rect x="10" y="18" width="44" height="26" fill="#0f7c7a"/><path d="M20 38l8-10 6 7 4-4 8 7z" fill="#ffcf3f"/><rect x="22" y="52" width="20" height="6" fill="#888" stroke="#222" stroke-width="2"/></svg>`,
+    solitaire: `<svg viewBox="0 0 64 64"><g stroke="#222" stroke-width="1.6"><rect x="6" y="4" width="30" height="42" rx="3" fill="#b3202a"/><rect x="15" y="11" width="30" height="42" rx="3" fill="#fff"/><rect x="24" y="18" width="30" height="42" rx="3" fill="#fff"/></g><path transform="translate(29 33) scale(.2)" d="${P[0]}"/><text x="27" y="30" font-size="10" font-weight="700" font-family="Georgia">A</text><path transform="translate(18 14) scale(.08)" fill="#c8102e" d="${P[1]}"/></svg>`,
+    spider: `<svg viewBox="0 0 64 64"><g stroke="#222" stroke-width="1.6"><rect x="4" y="8" width="26" height="38" rx="3" fill="#fff"/><rect x="34" y="8" width="26" height="38" rx="3" fill="#fff"/><rect x="4" y="18" width="26" height="38" rx="3" fill="#fff"/><rect x="34" y="18" width="26" height="38" rx="3" fill="#fff"/></g><g stroke="#111" stroke-width="2.2" fill="none" stroke-linecap="round"><path d="M32 30l-12-8-6 4M32 33l-14-2-6 6M32 36l-13 5-4 8M32 39l-9 9-2 8M32 30l12-8 6 4M32 33l14-2 6 6M32 36l13 5 4 8M32 39l9 9 2 8"/></g><ellipse cx="32" cy="36" rx="6" ry="8" fill="#111"/><circle cx="32" cy="26" r="4.5" fill="#111"/><circle cx="30.3" cy="25" r="1" fill="#c8102e"/><circle cx="33.7" cy="25" r="1" fill="#c8102e"/></svg>`,
+    freecell: `<svg viewBox="0 0 64 64"><g stroke="#1b6b3a" stroke-width="1.6" fill="#2f9a55"><rect x="3" y="4" width="13" height="18" rx="2"/><rect x="18" y="4" width="13" height="18" rx="2"/></g><g stroke="#222" stroke-width="1.6"><rect x="33" y="4" width="13" height="18" rx="2" fill="#fff"/><rect x="48" y="4" width="13" height="18" rx="2" fill="#fff"/><rect x="8" y="26" width="24" height="34" rx="3" fill="#fff"/><rect x="32" y="30" width="24" height="30" rx="3" fill="#fff"/></g><path transform="translate(35 8) scale(.09)" fill="#c8102e" d="${P[1]}"/><path transform="translate(50 8) scale(.09)" d="${P[0]}"/><path transform="translate(13 34) scale(.14)" d="${P[3]}"/><path transform="translate(37 38) scale(.14)" fill="#c8102e" d="${P[2]}"/></svg>`,
+    mahjong: `<svg viewBox="0 0 64 64"><g stroke="#6f6146" stroke-width="1.5"><rect x="8" y="16" width="26" height="36" rx="4" fill="#a89770"/><rect x="11" y="13" width="26" height="36" rx="4" fill="#fbf8ef"/><rect x="28" y="12" width="26" height="36" rx="4" fill="#a89770"/><rect x="31" y="9" width="26" height="36" rx="4" fill="#fbf8ef"/></g><text x="24" y="38" font-size="18" font-weight="700" fill="#c8102e" text-anchor="middle" font-family="Noto Sans TC,sans-serif">中</text><g fill="#1d5fb3"><circle cx="38" cy="18" r="3.4"/><circle cx="50" cy="18" r="3.4"/><circle cx="44" cy="27" r="3.4"/><circle cx="38" cy="36" r="3.4"/><circle cx="50" cy="36" r="3.4"/></g></svg>`,
+    hearts: `<svg viewBox="0 0 64 64"><g stroke="#222" stroke-width="1.6"><rect x="6" y="14" width="28" height="40" rx="3" fill="#fff" transform="rotate(-18 20 34)"/><rect x="30" y="14" width="28" height="40" rx="3" fill="#fff" transform="rotate(18 44 34)"/><rect x="18" y="8" width="28" height="40" rx="3" fill="#fff"/></g><path transform="translate(20 15) scale(.24)" fill="#c8102e" d="${P[1]}"/><text x="21" y="18" font-size="8" font-weight="700" font-family="Georgia" fill="#c8102e">Q</text></svg>`,
+    minesweeper: `<svg viewBox="0 0 64 64"><rect x="4" y="4" width="56" height="56" fill="#c3c3c3" stroke="#222" stroke-width="2"/><path d="M6 6h52v4H10v48H6z" fill="#fff"/><g stroke="#000" stroke-width="4"><path d="M32 12v40M12 32h40M18 18l28 28M46 18L18 46"/></g><circle cx="32" cy="32" r="13"/><circle cx="27" cy="27" r="3.6" fill="#fff"/></svg>`,
+    pinball: `<svg viewBox="0 0 64 64"><rect x="6" y="3" width="52" height="58" rx="10" fill="#1a0b3d" stroke="#222" stroke-width="2"/><circle cx="20" cy="18" r="6" fill="#ff3fa4" stroke="#7cf9ff" stroke-width="2"/><circle cx="40" cy="22" r="6" fill="#ff3fa4" stroke="#7cf9ff" stroke-width="2"/><path d="M13 50l12 4M51 50l-12 4" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="31" cy="38" r="6" fill="#e8eef5" stroke="#555"/><circle cx="29" cy="36" r="2" fill="#fff"/><path d="M38 33l10-8M36 29l8-9" stroke="#ffcf3f" stroke-width="2" stroke-linecap="round"/></svg>`
+  };
+  const LIST = [
+    { id: 'solitaire', name: '接龍', desc: '經典 Klondike 接龍：把 52 張牌依花色從 A 疊到 K。', hint: '拖曳或點一下卡牌移動 · 可切換抽一張／抽三張' },
+    { id: 'spider', name: '蜘蛛紙牌', desc: '兩副牌、十欄：把同花色從 K 排到 A 收走，集滿 8 組過關。', hint: '1／2／4 種花色三種難度 · H 提示 · Ctrl+Z 復原' },
+    { id: 'freecell', name: '新接龍', desc: 'FreeCell：牌全部翻開，靠左上角四個暫存格，把四種花色依序收齊。', hint: '可輸入牌局編號 · 自動收牌 · H 提示 · Ctrl+Z 復原' },
+    { id: 'mahjong', name: '麻將', desc: '麻將配對：每次拿掉兩張相同且「自由」的牌，把整個版面清空。', hint: '四種版面 · 保證有解 · H 提示 · S 洗牌 · Ctrl+Z 復原' },
+    { id: 'hearts', name: '傷心小棧', desc: '和三位電腦玩家打紅心牌：避開紅心與黑桃 Q，總分最低者獲勝。', hint: '先傳三張牌 · 跟出同花色 · 或挑戰全收' },
+    { id: 'minesweeper', name: '踩地雷', desc: '翻開所有沒有地雷的格子，數字是周圍八格的地雷數。', hint: '左鍵翻開 · 右鍵插旗 · 手機長按插旗' },
+    { id: 'pinball', name: '彈珠檯', desc: '原創「霓虹彗星」台 Aero 版：立體光影、金屬球與玻璃反光，撞彈簧柱、射倒標靶、點亮 COMET 拿額外球。', hint: 'Z、/ 控制左右擋板 · 空白鍵發射 · 手機用下方按鈕' }
+  ];
+
+  Games.home = {
+    title: '懷舊遊戲間', fit: 'content',
+    mount(h, api) {
+      h.innerHTML = `<div class="home">${LIST.map(g => `<button class="tile" data-id="${g.id}"><span class="ic">${ICON[g.id]}</span><b>${g.name}</b><span>${g.desc}</span><small>${g.hint}</small></button>`).join('')}</div>`;
+      h.onclick = e => { const b = e.target.closest('.tile'); if (b) open(b.dataset.id); };
+      api.setMenu([{ label: '說明', items: [{ label: '關於懷舊遊戲間', act: about }] }]);
+      api.status(['選一款遊戲開始', '進度與最佳紀錄只存在這台瀏覽器']);
+    }
+  };
+
+  // desktop icons + start menu
+  const all = [{ id: 'home', name: '遊戲選單' }, ...LIST];
+  $('#icons').innerHTML = all.map(g => `<button class="icon" data-id="${g.id}">${ICON[g.id]}<span>${g.name}</span></button>`).join('');
+  $('#icons').onclick = e => { const b = e.target.closest('.icon'); if (b) open(b.dataset.id); };
+  $('.its', smenu).innerHTML = all.map(g => `<button data-id="${g.id}">${ICON[g.id]}${g.name}</button>`).join('') + '<hr><button data-id="about">關於</button>';
+  smenu.onclick = e => { const b = e.target.closest('button'); if (!b) return; smenu.hidden = true; $('#start').classList.remove('on'); b.dataset.id === 'about' ? about() : open(b.dataset.id); };
+  $('#start').onclick = () => { smenu.hidden = !smenu.hidden; $('#start').classList.toggle('on', !smenu.hidden); };
+  document.addEventListener('pointerdown', e => { if (!smenu.hidden && !smenu.contains(e.target) && !e.target.closest('#start')) { smenu.hidden = true; $('#start').classList.remove('on'); } });
+
+  // window state
+  let cur = null, inst = null, maxed = false, moved = false, menus = [], dd = null, ddIdx = -1;
+  const api = {
+    setMenu(m) { menus = m; mb.innerHTML = m.map((x, i) => `<button data-i="${i}">${x.label}</button>`).join(''); },
+    status(a) { a = [].concat(a); sbs.forEach((d, i) => d.textContent = a[i] || ''); },
+    dialog,
+    setTitle(t) { tEl.textContent = t; },
+    fit: () => place(),
+    avail() {
+      const small = desk.clientWidth < 700 || maxed;
+      return small ? { w: desk.clientWidth - 10, h: desk.clientHeight - 90 } : { w: desk.clientWidth - 26, h: desk.clientHeight - 106 };
+    }
+  };
+
+  function open(id) {
+    if (!Games[id]) id = 'home';
+    smenu.hidden = true;
+    if (cur === id) { win.hidden = false; return; }
+    shut();
+    const G = Games[id];
+    cur = id; win.hidden = false; moved = false;
+    win.classList.toggle('fit', G.fit === 'content');
+    tEl.textContent = G.title; tiEl.innerHTML = ICON[id];
+    api.setMenu([]); api.status('');
+    place();
+    inst = G.mount(wb, api) || {};
+    place();
+    tasks.innerHTML = `<button class="btn on">${ICON[id]}<span>${G.title}</span></button>`;
+    try { history.replaceState(null, '', id === 'home' ? location.pathname + location.search : '#' + id); } catch (e) { }
+  }
+  function shut() {
+    closeDD();
+    if (inst && inst.unmount) inst.unmount();
+    inst = null; cur = null; wb.innerHTML = ''; wb.onclick = null;
+    $('.veil', desk)?.remove();
+  }
+  function closeWin() {
+    shut(); win.hidden = true; tasks.innerHTML = '';
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { }
+  }
+  function place() {
+    if (!cur) return;
+    const G = Games[cur], dw = desk.clientWidth, dh = desk.clientHeight;
+    const small = dw < 700 || maxed;
+    win.classList.toggle('max', small);
+    if (small) { win.style.left = win.style.top = win.style.width = win.style.height = ''; return; }
+    if (G.fit === 'content') { win.style.width = ''; win.style.height = ''; }
+    else { win.style.width = Math.min(G.w, dw - 16) + 'px'; win.style.height = Math.min(G.h, dh - 16) + 'px'; }
+    const w = win.offsetWidth, h = win.offsetHeight;
+    if (!moved) { win.style.left = Math.max(8, (dw - w) / 2) + 'px'; win.style.top = Math.max(8, (dh - h) / 2) + 'px'; }
+    else {
+      win.style.left = Math.min(Math.max(0, win.offsetLeft), Math.max(0, dw - w)) + 'px';
+      win.style.top = Math.min(Math.max(0, win.offsetTop), Math.max(0, dh - h)) + 'px';
+    }
+  }
+  const deskRO = new ResizeObserver(() => place()); deskRO.observe(desk);
+
+  // title bar buttons + drag
+  $('.tb', win).addEventListener('click', e => {
+    const a = e.target.closest('[data-a]')?.dataset.a;
+    if (a === 'close') closeWin();
+    else if (a === 'min') win.hidden = true;
+    else if (a === 'max') { maxed = !maxed; moved = false; place(); }
+  });
+  $('.tb', win).addEventListener('dblclick', e => { if (!e.target.closest('button')) { maxed = !maxed; moved = false; place(); } });
+  tasks.onclick = () => { if (cur) win.hidden = !win.hidden; };
+  $('.tb', win).addEventListener('pointerdown', e => {
+    if (e.target.closest('button') || win.classList.contains('max')) return;
+    const sx = e.clientX - win.offsetLeft, sy = e.clientY - win.offsetTop, tb = e.currentTarget;
+    tb.setPointerCapture(e.pointerId);
+    const mv = ev => { moved = true; win.style.left = Math.min(Math.max(-win.offsetWidth + 80, ev.clientX - sx), desk.clientWidth - 80) + 'px'; win.style.top = Math.min(Math.max(0, ev.clientY - sy), desk.clientHeight - 30) + 'px'; };
+    const up = () => { tb.removeEventListener('pointermove', mv); tb.removeEventListener('pointerup', up); tb.removeEventListener('pointercancel', up); };
+    tb.addEventListener('pointermove', mv); tb.addEventListener('pointerup', up); tb.addEventListener('pointercancel', up);
+  });
+
+  // menus
+  function closeDD() { dd?.remove(); dd = null; ddIdx = -1; mb.querySelectorAll('.open').forEach(b => b.classList.remove('open')); }
+  mb.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const i = +b.dataset.i; if (ddIdx === i) { closeDD(); return; }
+    closeDD(); ddIdx = i; b.classList.add('open');
+    const items = menus[i].items;
+    dd = document.createElement('div'); dd.className = 'dd bv'; dd.setAttribute('role', 'menu');
+    dd.innerHTML = items.map((it, j) => it.sep ? '<hr>' : `<button role="menuitem" data-j="${j}" class="${it.checked && it.checked() ? 'chk' : ''}" ${it.disabled && it.disabled() ? 'disabled' : ''}><span>${it.label}</span><kbd>${it.key || ''}</kbd></button>`).join('');
+    dd.style.left = b.offsetLeft + 3 + 'px'; dd.style.top = mb.offsetTop + mb.offsetHeight + 'px';
+    dd.onclick = ev => { const x = ev.target.closest('button[data-j]'); if (!x || x.disabled) return; closeDD(); items[x.dataset.j].act(); };
+    win.appendChild(dd);
+  });
+  document.addEventListener('pointerdown', e => { if (dd && !dd.contains(e.target) && !mb.contains(e.target)) closeDD(); }, true);
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape') { const v = $('.veil', desk); if (v) { v._close(); return; } closeDD(); }
+    if (!cur || win.hidden || $('.veil', desk)) return;
+    const combo = (e.ctrlKey || e.metaKey ? 'Ctrl+' : '') + (e.key.length === 1 ? e.key.toUpperCase() : e.key);
+    for (const m of menus) for (const it of m.items) if (it.key && it.key === combo && !(it.disabled && it.disabled())) { e.preventDefault(); closeDD(); it.act(); return; }
+  });
+
+  function dialog({ title, html, buttons = [{ label: '確定' }], onClose }) {
+    $('.veil', desk)?.remove();
+    const v = document.createElement('div'); v.className = 'veil';
+    v.innerHTML = `<div class="win dlg" role="dialog" aria-modal="true"><div class="tb"><span class="t"></span><button class="tbtn" aria-label="關閉">×</button></div><div class="dbody"></div><div class="dbtns"></div></div>`;
+    $('.t', v).textContent = title; $('.dbody', v).innerHTML = html;
+    const close = fn => { v.remove(); fn && fn(); };
+    v._close = () => close(onClose);
+    $('.tbtn', v).onclick = v._close;
+    buttons.forEach(b => { const e = document.createElement('button'); e.className = 'btn'; e.textContent = b.label; e.onclick = () => close(b.act || onClose); $('.dbtns', v).appendChild(e); });
+    desk.appendChild(v);
+    $('.dbtns .btn', v)?.focus();
+    return () => v.remove();
+  }
+  function about() {
+    dialog({ title: '關於懷舊遊戲間', html: `<p>七款經典桌面小遊戲的網頁版：接龍、蜘蛛紙牌、新接龍、麻將配對、傷心小棧、踩地雷，和一台原創彈珠檯。</p><p>全部在瀏覽器裡執行，不需安裝。最佳紀錄只存在這台裝置的瀏覽器。</p><p>右下角喇叭可以開關音效。</p>` });
+  }
+
+  // tray
+  const muteBtn = $('#mute');
+  const drawMute = () => { muteBtn.innerHTML = `<svg viewBox="0 0 20 20"><path d="M3 8h3l4-4v12l-4-4H3z" fill="#222"/>${R.muted ? '<path d="M13 7l5 6M18 7l-5 6" stroke="#c00" stroke-width="2"/>' : '<path d="M13 7q2 3 0 6M15 5q4 5 0 10" stroke="#222" stroke-width="1.6" fill="none"/>'}</svg>`; muteBtn.setAttribute('aria-pressed', R.muted); };
+  muteBtn.onclick = () => { R.muted = !R.muted; R.store.set('muted', R.muted); drawMute(); };
+  drawMute();
+  const clock = () => { const d = new Date(); $('#clock').textContent = `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
+  clock(); setInterval(clock, 10000);
+
+  const route = () => { const h = location.hash.slice(1); open(Games[h] ? h : 'home'); };
+  addEventListener('hashchange', route);
+  route();
+}

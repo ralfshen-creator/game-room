@@ -1,0 +1,19 @@
+# 懷舊遊戲間
+
+在瀏覽器裡直接玩的懷舊桌面小遊戲，Windows 7 Aero 風格介面：
+
+- 接龍（Klondike）
+- 蜘蛛紙牌
+- 新接龍（FreeCell）
+- 麻將配對
+- 傷心小棧（紅心牌）
+- 踩地雷
+- 彈珠檯「霓虹彗星」（原創台）
+
+純 HTML / CSS / JavaScript，不需要建置步驟。用任何靜態伺服器開啟 `index.html` 即可，例如：
+
+```
+python -m http.server 8765
+```
+
+最佳紀錄只存在瀏覽器的 localStorage。
