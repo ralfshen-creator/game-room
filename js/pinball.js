@@ -35,9 +35,9 @@
       const arc = (cx, cy, r, a0, a1, n) => Array.from({ length: n + 1 }, (_, i) => { const a = a0 + (a1 - a0) * i / n; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; });
       const outer = [[10, 505], ...arc(130, 140, 120, PI, 1.5 * PI, 16), ...arc(275, 140, 120, 1.5 * PI, 2 * PI, 16), [395, 700]];
       line(outer, { e: .35 });
-      line([[10, 505], [114, 604]], { e: .3 });
+      line([[10, 505], [128.1, 604.7]], { e: .3 }); // inlane guides end just above the flipper pivot cap so the ball can't wedge there
       line([[368, 700], [368, 205]], { e: .3 });
-      line([[368, 505], [264, 604]], { e: .3 });
+      line([[368, 505], [249.9, 604.7]], { e: .3 });
       const gate = seg([368, 205], [395, 177], { tag: 'gate', e: .3 });
       const slings = [];
       const sling = (A, B, C) => { seg(A, B, { e: .5 }); seg(B, C, { e: .5 }); slings.push({ pts: [A, B, C], w: seg(C, A, { e: .3, kick: 430, tag: 'sling' }) }); };
@@ -224,7 +224,7 @@
         c.fillStyle = 'rgba(200,190,255,.55)'; c.font = '700 10px "Noto Sans TC",sans-serif'; c.fillText('黑洞', sau.x, sau.y + 29);
         c.restore();
         // aprons
-        for (const pts of [[[10, 505], [114, 604], [114, 700], [10, 700]], [[368, 505], [264, 604], [264, 700], [368, 700]]]) {
+        for (const pts of [[[10, 505], [128.1, 604.7], [114, 620], [114, 700], [10, 700]], [[368, 505], [249.9, 604.7], [264, 620], [264, 700], [368, 700]]]) {
           poly(c, pts); g = c.createLinearGradient(0, 505, 0, 700); g.addColorStop(0, '#3a5583'); g.addColorStop(.15, '#22365a'); g.addColorStop(1, '#0d1628');
           c.fillStyle = g; c.fill(); c.strokeStyle = 'rgba(170,205,250,.35)'; c.lineWidth = 1; c.stroke();
         }
