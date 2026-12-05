@@ -24,7 +24,7 @@ button{font:inherit;color:inherit}
 .btn:hover:not(:disabled){background:linear-gradient(#eaf6fd,#d9f0fc 50%,#bee6fd 51%,#a7d9f5);border-color:#3c7fb1}
 .btn:active:not(:disabled),.btn.on,.btn[aria-pressed=true]{background:linear-gradient(#e5f4fc,#c4e5f6 50%,#98d1ef 51%,#68b3db);border-color:#2c628b;box-shadow:inset 1px 1px 2px rgba(0,0,0,.3)}
 .btn:disabled{color:#838383;background:#f4f4f4;border-color:#adb2b5;box-shadow:none;cursor:default}
-.btn:focus-visible,.tile:focus-visible,.icon:focus-visible{outline:1px dotted #000;outline-offset:-4px}
+.btn:focus-visible,.icon:focus-visible{outline:1px dotted #000;outline-offset:-4px}
 #desk{position:fixed;inset:0 0 42px 0;overflow:hidden;background:radial-gradient(ellipse 60% 45% at 58% 46%,rgba(120,210,255,.55),rgba(120,210,255,0) 70%),conic-gradient(from 200deg at 58% 46%,rgba(255,255,255,0) 0 8%,rgba(255,255,255,.08) 10%,rgba(255,255,255,0) 13% 30%,rgba(255,255,255,.07) 33%,rgba(255,255,255,0) 37% 60%,rgba(255,255,255,.06) 63%,rgba(255,255,255,0) 67%),radial-gradient(ellipse at 58% 46%,#2a8fde 0,#1662b8 32%,#0b3f86 66%,#05224f 100%)}
 #desk::after{content:"懷舊遊戲間";position:absolute;right:28px;bottom:16px;font:700 clamp(28px,6vw,64px)/1 "Noto Sans TC",sans-serif;color:rgba(255,255,255,.1);text-shadow:0 0 30px rgba(140,210,255,.35);pointer-events:none}
 #icons{position:absolute;top:10px;left:8px;display:grid;grid-auto-flow:column;grid-template-rows:repeat(auto-fill,96px);gap:4px;height:calc(100% - 20px)}
@@ -103,14 +103,31 @@ button{font:inherit;color:inherit}
 #smenu button svg{width:30px;height:30px}
 #smenu hr{border:0;border-top:1px solid #e0e6ee;margin:4px 2px}
 /* launcher */
-.home{display:grid;grid-template-columns:repeat(2,minmax(0,280px));gap:10px;padding:14px;background:linear-gradient(#ffffff,#e9f0f8)}
-.tile{display:grid;grid-template-columns:64px 1fr;grid-template-rows:auto auto 1fr;column-gap:12px;row-gap:2px;padding:12px;text-align:left;cursor:pointer;background:rgba(255,255,255,.7);border:1px solid #d9e2ec;border-radius:5px;min-height:44px}
-.tile:hover{background:var(--hov);border-color:var(--hovb);box-shadow:inset 0 0 0 1px rgba(255,255,255,.8)}
-.tile .ic{grid-row:1/4}.tile .ic svg{width:64px;height:64px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
-.tile b{font-size:18px;color:var(--title)}
-.tile span:not(.ic){font-size:14px}
-.tile small{font-size:13px;color:#5a6577;align-self:end}
-@media(max-width:600px){.home{grid-template-columns:minmax(0,1fr)}#icons{display:none}#desk::after{display:none}#smenu .side{display:none}}
+/* game lobby */
+#lobby{position:absolute;inset:0;z-index:40;overflow:auto;color:#fff;background:radial-gradient(ellipse 70% 50% at 50% 0,rgba(140,215,255,.45),rgba(140,215,255,0) 70%),linear-gradient(rgba(5,34,79,.25),rgba(5,34,79,.55)),radial-gradient(ellipse at 58% 46%,#2a8fde 0,#1662b8 32%,#0b3f86 66%,#05224f 100%);user-select:none}
+#lobby[hidden]{display:none}
+.lb-in{max-width:1180px;margin:0 auto;padding:clamp(18px,4vw,40px) clamp(14px,3vw,30px) 28px}
+.lb-head{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+.lb-logo{flex:none;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 30%,#bfe6ff 0,#3d9be6 38%,#0c4d9c 72%,#06306a 100%);border:1px solid rgba(0,0,0,.6);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 0 22px rgba(120,210,255,.55)}
+.lb-logo svg{width:36px;height:36px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+.lb-head h1{margin:0;font:700 clamp(28px,4.6vw,44px)/1.1 "Noto Sans TC",sans-serif;text-shadow:0 2px 14px rgba(0,30,80,.6)}
+.lb-head p{margin:5px 0 0;font-size:15px;color:#d6ebff}
+.lb-acts{margin-left:auto;display:flex;gap:8px}
+.lb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.gc{display:flex;flex-direction:column;text-align:left;padding:0;font:inherit;border:1px solid rgba(255,255,255,.6);border-radius:10px;overflow:hidden;background:linear-gradient(#ffffff,#eef3f9);color:#1e2a3a;cursor:pointer;box-shadow:0 8px 24px rgba(0,20,60,.35),inset 0 1px 0 #fff;transition:transform .15s,box-shadow .15s}
+.gc:hover{transform:translateY(-3px);box-shadow:0 14px 32px rgba(0,20,60,.5),0 0 0 2px rgba(150,215,255,.8)}
+.gc:focus-visible{outline:3px solid #ffcf3f;outline-offset:2px}
+.gc .art{position:relative;height:126px;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.4),rgba(255,255,255,0) 58%),linear-gradient(var(--c1),var(--c2));border-bottom:1px solid rgba(0,0,0,.25)}
+.gc .art::after{content:"";position:absolute;inset:0 0 52% 0;background:linear-gradient(rgba(255,255,255,.4),rgba(255,255,255,.06));pointer-events:none}
+.gc .art svg{width:86px;height:86px;filter:drop-shadow(0 5px 7px rgba(0,0,0,.4));transition:transform .2s}
+.gc:hover .art svg{transform:scale(1.08)}
+.gc .bd{flex:1;display:flex;flex-direction:column;gap:6px;padding:14px 16px 16px}
+.gc b{font-size:20px;color:var(--title)}
+.gc .ds{font-size:14px;line-height:1.55}
+.gc small{font-size:13px;color:#5a6577}
+.gc .go{margin-top:8px;align-self:flex-start;pointer-events:none}
+.lb-foot{margin:28px 0 0;font-size:13px;color:#cfe3f7;text-align:center}
+@media(max-width:600px){.lb-acts{margin-left:0}#icons{display:none}#desk::after{display:none}#smenu .side{display:none}}
 /* shared playing cards */
 .card{position:absolute;left:0;top:0;width:var(--cw);height:calc(var(--cw)*1.4);border-radius:calc(var(--cw)*.07);background:#fff;border:1px solid #2b2b2b;box-shadow:0 1px 2px rgba(0,0,0,.4);color:#141414;font-size:calc(var(--cw)*.19);overflow:hidden}
 .card.red{color:#c8102e}
@@ -136,6 +153,7 @@ button{font:inherit;color:inherit}
 <body>
 <div id="desk">
   <div id="icons"></div>
+  <div id="lobby" hidden></div>
   <div class="win" id="win" hidden>
     <div class="tb"><span class="ti"></span><span class="t"></span><button class="tbtn" data-a="min" aria-label="最小化">_</button><button class="tbtn" data-a="max" aria-label="最大化">□</button><button class="tbtn" data-a="close" aria-label="關閉">×</button></div>
     <div class="menubar"></div>

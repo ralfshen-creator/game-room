@@ -6,7 +6,7 @@
   const tEl = $('.tb .t', win), tiEl = $('.tb .ti', win), tasks = $('#tasks'), smenu = $('#smenu');
 
   const ICON = {
-    home: `<svg viewBox="0 0 64 64"><rect x="6" y="14" width="52" height="38" rx="3" fill="#c3c3c3" stroke="#222" stroke-width="2"/><rect x="10" y="18" width="44" height="26" fill="#0f7c7a"/><path d="M20 38l8-10 6 7 4-4 8 7z" fill="#ffcf3f"/><rect x="22" y="52" width="20" height="6" fill="#888" stroke="#222" stroke-width="2"/></svg>`,
+    home: `<svg viewBox="0 0 64 64"><rect x="4" y="4" width="56" height="56" rx="12" fill="#1662b8" stroke="#06306a" stroke-width="2"/><rect x="5" y="5" width="54" height="26" rx="11" fill="#fff" opacity=".22"/><rect x="12" y="12" width="18" height="18" rx="4" fill="#ffcf3f"/><rect x="34" y="12" width="18" height="18" rx="4" fill="#ff5a6e"/><rect x="12" y="34" width="18" height="18" rx="4" fill="#4fd17a"/><rect x="34" y="34" width="18" height="18" rx="4" fill="#fff"/></svg>`,
     solitaire: `<svg viewBox="0 0 64 64"><g stroke="#222" stroke-width="1.6"><rect x="6" y="4" width="30" height="42" rx="3" fill="#b3202a"/><rect x="15" y="11" width="30" height="42" rx="3" fill="#fff"/><rect x="24" y="18" width="30" height="42" rx="3" fill="#fff"/></g><path transform="translate(29 33) scale(.2)" d="${P[0]}"/><text x="27" y="30" font-size="10" font-weight="700" font-family="Georgia">A</text><path transform="translate(18 14) scale(.08)" fill="#c8102e" d="${P[1]}"/></svg>`,
     spider: `<svg viewBox="0 0 64 64"><g stroke="#222" stroke-width="1.6"><rect x="4" y="8" width="26" height="38" rx="3" fill="#fff"/><rect x="34" y="8" width="26" height="38" rx="3" fill="#fff"/><rect x="4" y="18" width="26" height="38" rx="3" fill="#fff"/><rect x="34" y="18" width="26" height="38" rx="3" fill="#fff"/></g><g stroke="#111" stroke-width="2.2" fill="none" stroke-linecap="round"><path d="M32 30l-12-8-6 4M32 33l-14-2-6 6M32 36l-13 5-4 8M32 39l-9 9-2 8M32 30l12-8 6 4M32 33l14-2 6 6M32 36l13 5 4 8M32 39l9 9 2 8"/></g><ellipse cx="32" cy="36" rx="6" ry="8" fill="#111"/><circle cx="32" cy="26" r="4.5" fill="#111"/><circle cx="30.3" cy="25" r="1" fill="#c8102e"/><circle cx="33.7" cy="25" r="1" fill="#c8102e"/></svg>`,
     freecell: `<svg viewBox="0 0 64 64"><g stroke="#1b6b3a" stroke-width="1.6" fill="#2f9a55"><rect x="3" y="4" width="13" height="18" rx="2"/><rect x="18" y="4" width="13" height="18" rx="2"/></g><g stroke="#222" stroke-width="1.6"><rect x="33" y="4" width="13" height="18" rx="2" fill="#fff"/><rect x="48" y="4" width="13" height="18" rx="2" fill="#fff"/><rect x="8" y="26" width="24" height="34" rx="3" fill="#fff"/><rect x="32" y="30" width="24" height="30" rx="3" fill="#fff"/></g><path transform="translate(35 8) scale(.09)" fill="#c8102e" d="${P[1]}"/><path transform="translate(50 8) scale(.09)" d="${P[0]}"/><path transform="translate(13 34) scale(.14)" d="${P[3]}"/><path transform="translate(37 38) scale(.14)" fill="#c8102e" d="${P[2]}"/></svg>`,
@@ -16,27 +16,34 @@
     pinball: `<svg viewBox="0 0 64 64"><rect x="6" y="3" width="52" height="58" rx="10" fill="#1a0b3d" stroke="#222" stroke-width="2"/><circle cx="20" cy="18" r="6" fill="#ff3fa4" stroke="#7cf9ff" stroke-width="2"/><circle cx="40" cy="22" r="6" fill="#ff3fa4" stroke="#7cf9ff" stroke-width="2"/><path d="M13 50l12 4M51 50l-12 4" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="31" cy="38" r="6" fill="#e8eef5" stroke="#555"/><circle cx="29" cy="36" r="2" fill="#fff"/><path d="M38 33l10-8M36 29l8-9" stroke="#ffcf3f" stroke-width="2" stroke-linecap="round"/></svg>`
   };
   const LIST = [
-    { id: 'solitaire', name: '接龍', desc: '經典 Klondike 接龍：把 52 張牌依花色從 A 疊到 K。', hint: '拖曳或點一下卡牌移動 · 可切換抽一張／抽三張' },
-    { id: 'spider', name: '蜘蛛紙牌', desc: '兩副牌、十欄：把同花色從 K 排到 A 收走，集滿 8 組過關。', hint: '1／2／4 種花色三種難度 · H 提示 · Ctrl+Z 復原' },
-    { id: 'freecell', name: '新接龍', desc: 'FreeCell：牌全部翻開，靠左上角四個暫存格，把四種花色依序收齊。', hint: '可輸入牌局編號 · 自動收牌 · H 提示 · Ctrl+Z 復原' },
-    { id: 'mahjong', name: '麻將', desc: '麻將配對：每次拿掉兩張相同且「自由」的牌，把整個版面清空。', hint: '四種版面 · 保證有解 · H 提示 · S 洗牌 · Ctrl+Z 復原' },
-    { id: 'hearts', name: '傷心小棧', desc: '和三位電腦玩家打紅心牌：避開紅心與黑桃 Q，總分最低者獲勝。', hint: '先傳三張牌 · 跟出同花色 · 或挑戰全收' },
-    { id: 'minesweeper', name: '踩地雷', desc: '翻開所有沒有地雷的格子，數字是周圍八格的地雷數。', hint: '左鍵翻開 · 右鍵插旗 · 手機長按插旗' },
-    { id: 'pinball', name: '彈珠檯', desc: '原創「霓虹彗星」台 Aero 版：立體光影、金屬球與玻璃反光，撞彈簧柱、射倒標靶、點亮 COMET 拿額外球。', hint: 'Z、/ 控制左右擋板 · 空白鍵發射 · 手機用下方按鈕' }
+    { id: 'solitaire', c: ['#3fae5f', '#17602f'], name: '接龍', desc: '經典 Klondike 接龍：把 52 張牌依花色從 A 疊到 K。', hint: '拖曳或點一下卡牌移動 · 可切換抽一張／抽三張' },
+    { id: 'spider', c: ['#5b8fd6', '#1d4785'], name: '蜘蛛紙牌', desc: '兩副牌、十欄：把同花色從 K 排到 A 收走，集滿 8 組過關。', hint: '1／2／4 種花色三種難度 · H 提示 · Ctrl+Z 復原' },
+    { id: 'freecell', c: ['#3bb5a0', '#145c50'], name: '新接龍', desc: 'FreeCell：牌全部翻開，靠左上角四個暫存格，把四種花色依序收齊。', hint: '可輸入牌局編號 · 自動收牌 · H 提示 · Ctrl+Z 復原' },
+    { id: 'mahjong', c: ['#e0b469', '#8a5a1c'], name: '麻將', desc: '麻將配對：每次拿掉兩張相同且「自由」的牌，把整個版面清空。', hint: '四種版面 · 保證有解 · H 提示 · S 洗牌 · Ctrl+Z 復原' },
+    { id: 'hearts', c: ['#ef5a6a', '#8e1622'], name: '傷心小棧', desc: '和三位電腦玩家打紅心牌：避開紅心與黑桃 Q，總分最低者獲勝。', hint: '先傳三張牌 · 跟出同花色 · 或挑戰全收' },
+    { id: 'minesweeper', c: ['#9fb4cc', '#47596f'], name: '踩地雷', desc: '翻開所有沒有地雷的格子，數字是周圍八格的地雷數。', hint: '左鍵翻開 · 右鍵插旗 · 手機長按插旗' },
+    { id: 'pinball', c: ['#8b5cf0', '#2a0f66'], name: '彈珠檯', desc: '原創「霓虹彗星」台 Aero 版：立體光影、金屬球與玻璃反光，撞彈簧柱、射倒標靶、點亮 COMET 拿額外球。', hint: 'Z、/ 控制左右擋板 · 空白鍵發射 · 手機用下方按鈕' }
   ];
 
-  Games.home = {
-    title: '懷舊遊戲間', fit: 'content',
-    mount(h, api) {
-      h.innerHTML = `<div class="home">${LIST.map(g => `<button class="tile" data-id="${g.id}"><span class="ic">${ICON[g.id]}</span><b>${g.name}</b><span>${g.desc}</span><small>${g.hint}</small></button>`).join('')}</div>`;
-      h.onclick = e => { const b = e.target.closest('.tile'); if (b) open(b.dataset.id); };
-      api.setMenu([{ label: '說明', items: [{ label: '關於懷舊遊戲間', act: about }] }]);
-      api.status(['選一款遊戲開始', '進度與最佳紀錄只存在這台瀏覽器']);
-    }
+  // game lobby (first page)
+  const lobby = $('#lobby');
+  lobby.innerHTML = `<div class="lb-in"><header class="lb-head"><span class="lb-logo"><svg viewBox="0 0 20 20"><path d="M10 2.5l2.2 4.6 5 .6-3.7 3.4 1 5L10 13.6l-4.5 2.5 1-5L2.8 7.7l5-.6z" fill="#fff"/></svg></span><div><h1>遊戲大廳</h1><p>懷舊遊戲間 · ${LIST.length} 款經典小遊戲，點一下就開始玩</p></div><div class="lb-acts"><button class="btn" data-a="desk">桌面模式</button><button class="btn" data-a="about">關於</button></div></header>`
+    + `<div class="lb-grid">${LIST.map(g => `<button class="gc" data-id="${g.id}" style="--c1:${g.c[0]};--c2:${g.c[1]}"><span class="art">${ICON[g.id]}</span><span class="bd"><b>${g.name}</b><span class="ds">${g.desc}</span><small>${g.hint}</small><span class="btn go">開始遊戲</span></span></button>`).join('')}</div>`
+    + `<p class="lb-foot">進度與最佳紀錄只存在這台瀏覽器 · 遊戲中關閉視窗，或從「開始」功能表選「遊戲大廳」就能回來</p></div>`;
+  lobby.onclick = e => {
+    const c = e.target.closest('[data-id]'); if (c) { open(c.dataset.id); return; }
+    const a = e.target.closest('[data-a]')?.dataset.a;
+    if (a === 'desk') { lobby.hidden = true; tasks.innerHTML = ''; }
+    else if (a === 'about') about();
   };
+  function showLobby() {
+    closeWin(); smenu.hidden = true; $('#start').classList.remove('on');
+    lobby.hidden = false; lobby.scrollTop = 0;
+    tasks.innerHTML = `<button class="btn on">${ICON.home}<span>遊戲大廳</span></button>`;
+  }
 
   // desktop icons + start menu
-  const all = [{ id: 'home', name: '遊戲選單' }, ...LIST];
+  const all = [{ id: 'home', name: '遊戲大廳' }, ...LIST];
   $('#icons').innerHTML = all.map(g => `<button class="icon" data-id="${g.id}">${ICON[g.id]}<span>${g.name}</span></button>`).join('');
   $('#icons').onclick = e => { const b = e.target.closest('.icon'); if (b) open(b.dataset.id); };
   $('.its', smenu).innerHTML = all.map(g => `<button data-id="${g.id}">${ICON[g.id]}${g.name}</button>`).join('') + '<hr><button data-id="about">關於</button>';
@@ -59,8 +66,8 @@
   };
 
   function open(id) {
-    if (!Games[id]) id = 'home';
-    smenu.hidden = true;
+    if (!Games[id]) { showLobby(); return; }
+    smenu.hidden = true; lobby.hidden = true;
     if (cur === id) { win.hidden = false; return; }
     shut();
     const G = Games[id];
@@ -72,7 +79,7 @@
     inst = G.mount(wb, api) || {};
     place();
     tasks.innerHTML = `<button class="btn on">${ICON[id]}<span>${G.title}</span></button>`;
-    try { history.replaceState(null, '', id === 'home' ? location.pathname + location.search : '#' + id); } catch (e) { }
+    try { history.replaceState(null, '', '#' + id); } catch (e) { }
   }
   function shut() {
     closeDD();
@@ -104,12 +111,12 @@
   // title bar buttons + drag
   $('.tb', win).addEventListener('click', e => {
     const a = e.target.closest('[data-a]')?.dataset.a;
-    if (a === 'close') closeWin();
+    if (a === 'close') showLobby();
     else if (a === 'min') win.hidden = true;
     else if (a === 'max') { maxed = !maxed; moved = false; place(); }
   });
   $('.tb', win).addEventListener('dblclick', e => { if (!e.target.closest('button')) { maxed = !maxed; moved = false; place(); } });
-  tasks.onclick = () => { if (cur) win.hidden = !win.hidden; };
+  tasks.onclick = () => { if (cur) win.hidden = !win.hidden; else if (tasks.firstChild) lobby.hidden = !lobby.hidden; };
   $('.tb', win).addEventListener('pointerdown', e => {
     if (e.target.closest('button') || win.classList.contains('max')) return;
     const sx = e.clientX - win.offsetLeft, sy = e.clientY - win.offsetTop, tb = e.currentTarget;
@@ -165,7 +172,7 @@
   const clock = () => { const d = new Date(); $('#clock').textContent = `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
   clock(); setInterval(clock, 10000);
 
-  const route = () => { const h = location.hash.slice(1); open(Games[h] ? h : 'home'); };
+  const route = () => { const h = location.hash.slice(1); Games[h] ? open(h) : showLobby(); };
   addEventListener('hashchange', route);
   route();
 }
