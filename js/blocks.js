@@ -1,4 +1,4 @@
-// 方塊雨: an original falling-block puzzle (Aero styling)
+// 方塊遊戲: an original falling-block puzzle (Aero styling)
 (() => {
   const R = Retro;
   R.css(`
@@ -50,7 +50,7 @@
   const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16), f = v => Math.round(k > 0 ? v + (255 - v) * k : v * (1 + k)); return `rgb(${f(n >> 16)},${f(n >> 8 & 255)},${f(n & 255)})`; };
 
   Games.blocks = {
-    title: '方塊雨', w: 620, h: 760,
+    title: '方塊遊戲', w: 620, h: 760,
     mount(host, api) {
       host.innerHTML = `<div class="bk">
 <div class="bk-top">
@@ -146,7 +146,7 @@
 
       function overlay() {
         const k = touch ? '點「開始」' : '按 Enter 或點「開始」';
-        if (state === 'ready') { ov.hidden = false; ov.innerHTML = `<h2>方塊雨</h2><div>排滿一整行就會消掉</div><div style="opacity:.8;font-size:13px">${k}</div><button class="btn" data-o="start">開始</button>`; }
+        if (state === 'ready') { ov.hidden = false; ov.innerHTML = `<h2>方塊遊戲</h2><div>排滿一整行就會消掉</div><div style="opacity:.8;font-size:13px">${k}</div><button class="btn" data-o="start">開始</button>`; }
         else if (state === 'pause') { ov.hidden = false; ov.innerHTML = `<h2>暫停</h2><button class="btn" data-o="resume">繼續</button>`; }
         else if (state === 'over') { ov.hidden = false; ov.innerHTML = `<h2>遊戲結束</h2><div>得分 ${score}</div><button class="btn" data-o="start">再玩一次</button>`; }
         else ov.hidden = true;
@@ -297,7 +297,7 @@
       const ro = new ResizeObserver(fit); ro.observe(root);
 
       const help = () => api.dialog({
-        title: '方塊雨玩法', html: `<ul>
+        title: '方塊遊戲玩法', html: `<ul>
 <li>七種方塊從上方一個個落下。移動、旋轉它們，把底下排滿一整行，那一行就會消掉。</li>
 <li>方塊堆到頂端就結束。每消 10 行升一級，落下速度會變快。</li>
 <li>一次消越多行分數越高：1 行 100、2 行 300、3 行 500、4 行 800（再乘上等級）。</li>
@@ -305,7 +305,7 @@
 <li>鍵盤（左手轉、右手移）：Z 左轉、X 或 W 右轉、A 或 Q 轉 180°、C 或 Shift 保留；← → 移動、↓ 加速、空白鍵或 ↑ 直接落下；P 暫停。</li>
 <li>手機：使用畫面下方的按鈕，按住 ◀ ▶ ▼ 會連續移動。</li></ul>`
       });
-      const stats = () => { const st = R.store.get('bk.stats', { played: 0, lines: 0 }); api.dialog({ title: '方塊雨紀錄', html: `<table><tr><td>最高分</td><td>${best}</td></tr><tr><td>玩過局數</td><td>${st.played}</td></tr><tr><td>總共消掉</td><td>${st.lines} 行</td></tr></table>`, buttons: [{ label: '確定' }, { label: '清除紀錄', act: () => { R.store.set('bk.stats', { played: 0, lines: 0 }); R.store.set('bk.best', 0); best = 0; el.bs.textContent = 0; hud(); } }] }); };
+      const stats = () => { const st = R.store.get('bk.stats', { played: 0, lines: 0 }); api.dialog({ title: '方塊遊戲紀錄', html: `<table><tr><td>最高分</td><td>${best}</td></tr><tr><td>玩過局數</td><td>${st.played}</td></tr><tr><td>總共消掉</td><td>${st.lines} 行</td></tr></table>`, buttons: [{ label: '確定' }, { label: '清除紀錄', act: () => { R.store.set('bk.stats', { played: 0, lines: 0 }); R.store.set('bk.best', 0); best = 0; el.bs.textContent = 0; hud(); } }] }); };
       api.setMenu([
         { label: '遊戲', items: [{ label: '新局', key: 'F2', act: newGame }, { label: '暫停／繼續', key: 'P', act: () => pause(state === 'play'), disabled: () => state !== 'play' && state !== 'pause' }, { sep: 1 }, { label: '顯示落點', checked: () => ghost, act: () => { ghost = !ghost; R.store.set('bk.ghost', ghost); } }, { label: '紀錄', act: stats }] },
         { label: '說明', items: [{ label: '玩法', key: 'F1', act: help }] }
