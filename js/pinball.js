@@ -51,7 +51,7 @@
 
       // ---- state ----
       const b = { x: 381.5, y: PLY - BR, vx: 0, vy: 0, st: 'ready', out: false, held: 0 };
-      let score = 0, balls = 3, mult = 1, letters = 0, charge = 0, holding = false, over = false, paused = false, saveT = 0, dropReset = 0, laneReset = 0;
+      let score = 0, balls = 3, mult = 1, letters = 0, charge = 0, holding = false, over = false, paused = false, saveT = 0, dropReset = 0, laneReset = 0, stall = 0;
       let msg = '按住空白鍵蓄力，放開發射', msgT = 0, pops = [], best = R.store.get('pb.best', 0), t = 0;
       const say = (m, d = 2.2) => { msg = m; msgT = d; };
       const add = (n, x, y) => { n *= mult; score += n; if (x != null) pops.push({ x, y, s: '+' + n, t: 1 }); };
@@ -60,7 +60,7 @@
         score = 0; balls = 3; mult = 1; letters = 0; over = false;
         drops.forEach(d => d.on = true); lanes.forEach(l => l.lit = false); toReady(); say('按住空白鍵蓄力，放開發射', 0);
       }
-      function toReady() { b.st = 'ready'; b.out = false; b.vx = b.vy = 0; b.x = 381.5; charge = 0; b.y = PLY - BR; }
+      function toReady() { stall = 0; b.st = 'ready'; b.out = false; b.vx = b.vy = 0; b.x = 381.5; charge = 0; b.y = PLY - BR; }
       function launch() {
         if (b.st !== 'ready' || charge < .04) { charge = 0; return; }
         b.st = 'play'; b.vx = 0; b.vy = -(780 + 1420 * charge); charge = 0;
@@ -145,6 +145,11 @@
         const sp = Math.hypot(b.vx, b.vy); if (sp > 2300) { b.vx *= 2300 / sp; b.vy *= 2300 / sp; }
         if (!b.out && b.x > 368 && b.y >= PLY - BR && b.vy > 0) toReady();
         if (b.y > TH + 20) drain();
+        // safety net: a ball resting anywhere (not cradled on a held flipper) gets a gentle nudge
+        if (b.st === 'play' && b.out && Math.hypot(b.vx, b.vy) < 20 && !FL[0].on && !FL[1].on) {
+          stall += dt;
+          if (stall > 1.5) { stall = 0; b.vx = (b.x < 189 ? 1 : -1) * (70 + Math.random() * 60); b.vy = -170; say('輕推一下'); R.sfx(240, .08, 'triangle', .04); }
+        } else stall = 0;
       }
 
       // ---- drawing (Aero edition: glossy, lit, layered) ----
