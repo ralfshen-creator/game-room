@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>懷舊遊戲間</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#1565c8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&family=VT323&display=swap" rel="stylesheet">
@@ -108,8 +112,7 @@ button{font:inherit;color:inherit}
 #lobby[hidden]{display:none}
 .lb-in{max-width:1180px;margin:0 auto;padding:clamp(18px,4vw,40px) clamp(14px,3vw,30px) 28px}
 .lb-head{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:24px}
-.lb-logo{flex:none;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 30%,#bfe6ff 0,#3d9be6 38%,#0c4d9c 72%,#06306a 100%);border:1px solid rgba(0,0,0,.6);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 0 22px rgba(120,210,255,.55)}
-.lb-logo svg{width:36px;height:36px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+.lb-logo{flex:none;width:64px;height:64px;filter:drop-shadow(0 0 18px rgba(120,210,255,.6)) drop-shadow(0 4px 8px rgba(0,20,60,.5))}
 .lb-head h1{margin:0;font:700 clamp(28px,4.6vw,44px)/1.1 "Noto Sans TC",sans-serif;text-shadow:0 2px 14px rgba(0,30,80,.6)}
 .lb-head p{margin:5px 0 0;font-size:15px;color:#d6ebff}
 .lb-acts{margin-left:auto;display:flex;gap:8px}
@@ -172,6 +175,7 @@ button{font:inherit;color:inherit}
 <script src="js/spider.js"></script>
 <script src="js/freecell.js"></script>
 <script src="js/mahjong.js"></script>
+<script src="js/blocks.js"></script>
 <script src="js/hearts.js"></script>
 <script src="js/minesweeper.js"></script>
 <script src="js/pinball.js"></script>

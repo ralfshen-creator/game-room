@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5cc2ff"/>
+      <stop offset=".5" stop-color="#1f7fe0"/>
+      <stop offset=".52" stop-color="#1565c8"/>
+      <stop offset="1" stop-color="#0a3c8c"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".08"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".95" r=".6">
+      <stop offset="0" stop-color="#8fe3ff" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#8fe3ff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#bg)" stroke="#06275e" stroke-width="2"/>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#glow)"/>
+  <path d="M45 22.1A17 17 0 1 0 48.7 36H34" fill="none" stroke="#06275e" stroke-opacity=".45" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 1.6)"/>
+  <path d="M45 22.1A17 17 0 1 0 48.7 36H34" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M5 16Q5 5 16 5H48Q59 5 59 16V27Q32 34 5 27Z" fill="url(#gloss)"/>
+</svg>
