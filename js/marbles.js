@@ -71,7 +71,7 @@
       let best = R.store.get('mz.best', 0), guide = R.store.get('mz.guide', true);
       let track = TRACKS.land[0], balls = [], shot = null, cur = 0, nxt = 0, ang = -Math.PI / 2, turn = 0;
       let level = 1, score = 0, combo = 0, state = 'ready', intro = true, endT = 0, warnT = 0;
-      let parts = [], texts = [], toastMsg = '', toastT = 0, k = 1, dpr = 1, raf = 0, last = performance.now(), sprites = new Map();
+      let recoil = 0, flash = 0, parts = [], texts = [], toastMsg = '', toastT = 0, k = 1, dpr = 1, raf = 0, last = performance.now(), sprites = new Map();
       el.bs.textContent = best;
 
       const pos = s => { const P = track.pts, i = Math.max(0, Math.min(track.L - 1, Math.floor(s))), f = Math.min(1, Math.max(0, s - i)); return [P[i][0] + (P[i + 1][0] - P[i][0]) * f, P[i][1] + (P[i + 1][1] - P[i][1]) * f]; };
@@ -100,11 +100,13 @@
         level = 1; score = 0; parts = []; texts = []; setupLevel(); state = 'play'; last = performance.now(); overlay(); hud();
         const st = R.store.get('mz.stats', { played: 0, level: 1, popped: 0, combo: 0 }); st.played++; R.store.set('mz.stats', st);
       }
-      const muzzle = () => [track.sx + Math.cos(ang) * 40, track.sy + Math.sin(ang) * 40];
+      const muzzle = () => [track.sx + Math.cos(ang) * 64, track.sy + Math.sin(ang) * 64];
       function fire() {
         if (state !== 'play' || shot || intro) return;
         const [x, y] = muzzle(); shot = { x, y, vx: Math.cos(ang) * SHOT, vy: Math.sin(ang) * SHOT, c: cur };
-        cur = nxt; nxt = pick(); R.sfx(440, .07, 'triangle', .05, 700);
+        cur = nxt; nxt = pick(); recoil = 1; flash = .12;
+        for (let n = 0; n < 5; n++) { const a = ang + (Math.random() - .5) * 1.2, v = 30 + Math.random() * 50; parts.push({ smoke: 1, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: 4 + Math.random() * 4, life: .6 }); }
+        R.sfx(150, .14, 'sawtooth', .07, 55); R.sfx(520, .05, 'triangle', .04, 300);
       }
       function swap() { if (state !== 'play' || shot) return; [cur, nxt] = [nxt, cur]; R.sfx(700, .04, 'square', .03); }
 
@@ -283,28 +285,46 @@
           for (const [x, y] of aimPoints()) { ctx.beginPath(); ctx.arc(x, y, 2, 0, 7); ctx.fill(); }
         }
         if (shot) ball(shot.x, shot.y, shot.c);
-        // stone totem launcher
-        const { sx, sy } = track;
+        // cannon turret
+        const { sx, sy } = track, rc = recoil * 9;
         ctx.save(); ctx.translate(sx, sy);
-        ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.arc(3, 5, 40, 0, 7); ctx.fill();
-        g = ctx.createRadialGradient(-12, -14, 4, 0, 0, 40); g.addColorStop(0, '#c9c3b0'); g.addColorStop(.6, '#857d68'); g.addColorStop(1, '#4b4536');
-        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 38, 0, 7); ctx.fill();
-        ctx.strokeStyle = '#d9b45e'; ctx.lineWidth = 3; ctx.stroke();
+        // fixed octagonal base with rivets
+        ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); for (let n = 0; n < 8; n++) { const a = n * Math.PI / 4 + Math.PI / 8; ctx.lineTo(3 + Math.cos(a) * 40, 5 + Math.sin(a) * 40); } ctx.fill();
+        g = ctx.createLinearGradient(0, -38, 0, 38); g.addColorStop(0, '#9aa6b4'); g.addColorStop(.5, '#5d6977'); g.addColorStop(1, '#2f3842');
+        ctx.fillStyle = g; ctx.strokeStyle = '#1b2229'; ctx.lineWidth = 2;
+        ctx.beginPath(); for (let n = 0; n < 8; n++) { const a = n * Math.PI / 4 + Math.PI / 8; ctx.lineTo(Math.cos(a) * 38, Math.sin(a) * 38); } ctx.closePath(); ctx.fill(); ctx.stroke();
+        for (let n = 0; n < 8; n++) { const a = n * Math.PI / 4; ctx.fillStyle = '#c7d0da'; ctx.beginPath(); ctx.arc(Math.cos(a) * 31, Math.sin(a) * 31, 2, 0, 7); ctx.fill(); }
         ctx.rotate(ang);
-        ctx.strokeStyle = 'rgba(40,30,15,.55)'; ctx.lineWidth = 2;
-        for (let n = 0; n < 8; n++) { const a = n * Math.PI / 4; ctx.beginPath(); ctx.moveTo(Math.cos(a) * 24, Math.sin(a) * 24); ctx.lineTo(Math.cos(a) * 33, Math.sin(a) * 33); ctx.stroke(); }
-        g = ctx.createLinearGradient(0, -14, 0, 14); g.addColorStop(0, '#f6dc8e'); g.addColorStop(.5, '#c99a3a'); g.addColorStop(1, '#7d5a16');
-        ctx.fillStyle = g; ctx.strokeStyle = '#4a3410'; ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.roundRect(14, -15, 40, 30, 6); ctx.fill(); ctx.stroke();
+        // barrel, kicked back while recoiling
+        ctx.translate(-rc, 0);
+        g = ctx.createLinearGradient(0, -15, 0, 15); g.addColorStop(0, '#6c7682'); g.addColorStop(.3, '#dfe6ee'); g.addColorStop(.55, '#59636f'); g.addColorStop(1, '#232a31');
+        ctx.fillStyle = g; ctx.strokeStyle = '#141a1f'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(6, -15); ctx.lineTo(52, -12); ctx.lineTo(52, 12); ctx.lineTo(6, 15); ctx.closePath(); ctx.fill(); ctx.stroke();
+        for (const bx of [22, 36]) { ctx.beginPath(); ctx.roundRect(bx, -14.5, 5, 29, 1.5); ctx.fill(); ctx.stroke(); }
+        ctx.beginPath(); ctx.roundRect(50, -17, 10, 34, 3); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#0b0e11'; ctx.beginPath(); ctx.ellipse(60, 0, 3, 11, 0, 0, 7); ctx.fill();
+        ctx.translate(rc, 0);
+        // turret dome with a window showing the next marble
+        g = ctx.createRadialGradient(-8, -9, 2, 0, 0, 25); g.addColorStop(0, '#e9eef3'); g.addColorStop(.45, '#7d8996'); g.addColorStop(1, '#2c343d');
+        ctx.fillStyle = g; ctx.strokeStyle = '#141a1f'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, 24, 0, 7); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#c99a3a'; ctx.fillRect(-26, -4, 6, 8);
+        ctx.fillStyle = '#11161b'; ctx.beginPath(); ctx.arc(0, 0, 12.5, 0, 7); ctx.fill();
         ctx.restore();
         if (state === 'play' || state === 'pause' || state === 'clear') {
-          if (!shot) ball(sx + Math.cos(ang) * 38, sy + Math.sin(ang) * 38, cur);
-          ctx.fillStyle = '#2b2416'; ctx.beginPath(); ctx.arc(sx, sy, 13, 0, 7); ctx.fill();
+          if (!shot && recoil < .35) ball(sx + Math.cos(ang) * 64, sy + Math.sin(ang) * 64, cur, .9);
           ball(sx, sy, nxt, .6);
+        }
+        if (flash > 0) {
+          const [mx, my] = [sx + Math.cos(ang) * 64, sy + Math.sin(ang) * 64];
+          ctx.save(); ctx.translate(mx, my); ctx.rotate(ang); ctx.globalAlpha = flash / .12;
+          g = ctx.createRadialGradient(4, 0, 1, 8, 0, 22); g.addColorStop(0, '#fffbe0'); g.addColorStop(.4, '#ffc23a'); g.addColorStop(1, 'rgba(255,90,20,0)');
+          ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, -10); ctx.lineTo(28, -14); ctx.lineTo(18, 0); ctx.lineTo(30, 13); ctx.lineTo(0, 10); ctx.closePath(); ctx.fill();
+          ctx.restore(); ctx.globalAlpha = 1;
         }
         // effects
         for (const p of parts) {
-          if (p.ring) { const f = 1 - p.life / .3; ctx.strokeStyle = PAL[p.c]; ctx.globalAlpha = 1 - f; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p.x, p.y, RAD * (1 + f), 0, 7); ctx.stroke(); }
+          if (p.smoke) { ctx.globalAlpha = p.life * .6; ctx.fillStyle = '#d8dde2'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); }
+          else if (p.ring) { const f = 1 - p.life / .3; ctx.strokeStyle = PAL[p.c]; ctx.globalAlpha = 1 - f; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p.x, p.y, RAD * (1 + f), 0, 7); ctx.stroke(); }
           else { ctx.globalAlpha = Math.min(1, p.life * 2.5); ctx.fillStyle = PAL[p.c]; ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, 7); ctx.fill(); }
         }
         ctx.globalAlpha = 1; ctx.textAlign = 'center'; ctx.font = '700 17px "Segoe UI",sans-serif';
@@ -324,7 +344,8 @@
         if (state === 'play' && (document.hidden || root.offsetParent === null || blocked())) pause(true);
         if (state === 'play' || state === 'lose') { update(dt); if (Math.random() < .1) hud(); }
         else if (state === 'clear') { endT -= dt; if (endT <= 0) { level++; setupLevel(); state = 'play'; hud(); } }
-        for (const p of parts) { p.life -= dt; if (!p.ring) { p.x += p.vx * dt; p.y += p.vy * dt; } }
+        for (const p of parts) { p.life -= dt; if (!p.ring) { p.x += p.vx * dt; p.y += p.vy * dt; } if (p.smoke) p.r += 14 * dt; }
+        if (recoil > 0) recoil = Math.max(0, recoil - dt * 4); if (flash > 0) flash -= dt;
         parts = parts.filter(p => p.life > 0);
         for (const t of texts) t.life -= dt; texts = texts.filter(t => t.life > 0);
         if (toastT > 0) toastT -= dt;
@@ -380,11 +401,11 @@
 
       const help = () => api.dialog({
         title: '連珠射手玩法', html: `<ul>
-<li>一串彈珠會沿著軌道慢慢滾向終點的洞。從中間的石造發射台把彈珠射進珠鏈裡。</li>
+<li>一串彈珠會沿著軌道慢慢滾向終點的洞。用中間的砲台把彈珠射進珠鏈裡。</li>
 <li>三顆以上同色連在一起就會消掉。消掉後，如果缺口兩邊顏色相同，前面那段會被吸回來，接上後再消就是「連鎖」，分數加倍。</li>
 <li>把整串彈珠清光就過關；只要有一顆滾進洞裡就結束。軌道快到終點時會閃紅光提醒。</li>
 <li>關卡會換不同的軌道，彈珠更多、顏色更多、速度更快。</li>
-<li>操作：移動滑鼠瞄準、左鍵發射、右鍵（或點發射台中央）交換目前和下一顆。手機按住瞄準、放開發射。</li>
+<li>操作：移動滑鼠瞄準、左鍵發射、右鍵（或點砲台中央）交換目前和下一顆。手機按住瞄準、放開發射。</li>
 <li>鍵盤：← → 或 A／D 旋轉、空白鍵／↑ 發射、C／↓ 交換、P 暫停。</li></ul>`
       });
       const stats = () => { const st = R.store.get('mz.stats', { played: 0, level: 1, popped: 0, combo: 0 }); api.dialog({ title: '連珠射手紀錄', html: `<table><tr><td>最高分</td><td>${best}</td></tr><tr><td>最遠關卡</td><td>第 ${st.level} 關</td></tr><tr><td>最高連鎖</td><td>×${st.combo}</td></tr><tr><td>玩過局數</td><td>${st.played}</td></tr><tr><td>總共消掉</td><td>${st.popped} 顆</td></tr></table>`, buttons: [{ label: '確定' }, { label: '清除紀錄', act: () => { R.store.set('mz.stats', { played: 0, level: 1, popped: 0, combo: 0 }); R.store.set('mz.best', 0); best = 0; el.bs.textContent = 0; hud(); } }] }); };
