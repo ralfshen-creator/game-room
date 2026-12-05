@@ -51,7 +51,7 @@
 
       // ---- state ----
       const b = { x: 381.5, y: PLY - BR, vx: 0, vy: 0, st: 'ready', out: false, held: 0 };
-      let score = 0, balls = 3, mult = 1, letters = 0, charge = 0, holding = false, over = false, paused = false, saveT = 0, dropReset = 0, laneReset = 0, stall = 0;
+      let score = 0, balls = 3, mult = 1, letters = 0, charge = 0, holding = false, over = false, paused = false, saveT = 0, dropReset = 0, laneReset = 0, stall = 0, slingRun = 0;
       let msg = '按住空白鍵蓄力，放開發射', msgT = 0, pops = [], best = R.store.get('pb.best', 0), t = 0;
       const say = (m, d = 2.2) => { msg = m; msgT = d; };
       const add = (n, x, y) => { n *= mult; score += n; if (x != null) pops.push({ x, y, s: '+' + n, t: 1 }); };
@@ -60,7 +60,7 @@
         score = 0; balls = 3; mult = 1; letters = 0; over = false;
         drops.forEach(d => d.on = true); lanes.forEach(l => l.lit = false); toReady(); say('按住空白鍵蓄力，放開發射', 0);
       }
-      function toReady() { stall = 0; b.st = 'ready'; b.out = false; b.vx = b.vy = 0; b.x = 381.5; charge = 0; b.y = PLY - BR; }
+      function toReady() { stall = 0; slingRun = 0; b.st = 'ready'; b.out = false; b.vx = b.vy = 0; b.x = 381.5; charge = 0; b.y = PLY - BR; }
       function launch() {
         if (b.st !== 'ready' || charge < .04) { charge = 0; return; }
         b.st = 'play'; b.vx = 0; b.vy = -(780 + 1420 * charge); charge = 0;
@@ -87,8 +87,10 @@
         const vn = b.vx * nx + b.vy * ny;
         if (vn >= 0) return;
         b.vx -= (1 + w.e) * vn * nx; b.vy -= (1 + w.e) * vn * ny;
-        if (w.tag === 'sling' && vn < -60) { b.vx += nx * w.kick; b.vy += ny * w.kick; w.f = 1; add(10, qx, qy); burst(qx, qy, [255, 120, 220], 8); R.sfx(420, .06, 'square', .05, 260); }
+        // slings kick with a little variation, and go dead after 4 sling-only hits in a row so the ball can't ping-pong forever
+        if (w.tag === 'sling' && vn < -60 && slingRun < 4) { slingRun++; const k = w.kick * (.85 + Math.random() * .3); b.vx += nx * k + (Math.random() - .5) * 70; b.vy += ny * k; w.f = 1; add(10, qx, qy); burst(qx, qy, [255, 120, 220], 8); R.sfx(420, .06, 'square', .05, 260); }
         else if (w.tag === 'drop' && vn < -40) {
+          slingRun = 0;
           w.on = false; add(500, qx, qy - 10); burst(qx, qy, [255, 180, 60], 12, 120); R.sfx(990, .07, 'square', .05);
           if (drops.every(x => !x.on)) {
             add(3000, 189, 380); letters++; dropReset = 1.2;
@@ -103,6 +105,7 @@
         const qx = f.x + dx * FLL * u, qy = f.y + dy * FLL * u, fr = 9 - 4 * u;
         let nx = b.x - qx, ny = b.y - qy; const d = Math.hypot(nx, ny);
         if (d >= BR + fr || d === 0) return;
+        slingRun = 0;
         nx /= d; ny /= d; b.x = qx + nx * (BR + fr); b.y = qy + ny * (BR + fr);
         const dist = FLL * u, vsx = dist * f.w * (-f.sg * sn), vsy = dist * f.w * cs;
         const vn = (b.vx - vsx) * nx + (b.vy - vsy) * ny;
@@ -126,7 +129,7 @@
           if (d < m && d > 0) {
             nx /= d; ny /= d; b.x = k.x + nx * m; b.y = k.y + ny * m;
             const vn = b.vx * nx + b.vy * ny;
-            if (vn < 0) { b.vx -= 1.6 * vn * nx; b.vy -= 1.6 * vn * ny; b.vx += nx * 360; b.vy += ny * 360; k.f = 1; add(100, k.x, k.y - k.r); burst(b.x, b.y, [120, 230, 255], 10, 200); R.sfx(560 + Math.random() * 200, .08, 'square', .05, 300); }
+            if (vn < 0) { slingRun = 0; b.vx -= 1.6 * vn * nx; b.vy -= 1.6 * vn * ny; b.vx += nx * 360; b.vy += ny * 360; k.f = 1; add(100, k.x, k.y - k.r); burst(b.x, b.y, [120, 230, 255], 10, 200); R.sfx(560 + Math.random() * 200, .08, 'square', .05, 300); }
           }
         }
         for (const f of FL) hitFlip(f);
