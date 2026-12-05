@@ -27,12 +27,23 @@
     9: [[L, .12], [Rt, .12], [L, .37], [Rt, .37], [A, .5], [L, .63], [Rt, .63], [L, .88], [Rt, .88]],
     10: [[L, .12], [Rt, .12], [A, .25], [L, .37], [Rt, .37], [L, .63], [Rt, .63], [A, .75], [L, .88], [Rt, .88]]
   };
+  // original court-card art: headwear, letter and suit, mirrored top and bottom like a real card
+  const HEAD = {
+    13: '<path d="M17 24L15 9l8 6 7-10 7 10 8-6-2 15z" fill="#f0c23e" stroke="#7a5200" stroke-width="1" stroke-linejoin="round"/><circle cx="15" cy="9" r="2" fill="#ffe07a" stroke="#7a5200" stroke-width=".8"/><circle cx="30" cy="5" r="2.2" fill="#ffe07a" stroke="#7a5200" stroke-width=".8"/><circle cx="45" cy="9" r="2" fill="#ffe07a" stroke="#7a5200" stroke-width=".8"/><rect x="16" y="22" width="28" height="5" rx="1" fill="#f0c23e" stroke="#7a5200" stroke-width="1"/><circle cx="30" cy="24.5" r="1.7" fill="var(--acc)"/><circle cx="22" cy="24.5" r="1.1" fill="var(--acc)"/><circle cx="38" cy="24.5" r="1.1" fill="var(--acc)"/>',
+    12: '<path d="M17 24Q16 10 30 9Q44 10 43 24z" fill="#f0c23e" stroke="#7a5200" stroke-width="1"/><path d="M22 23Q22 14 30 12Q38 14 38 23M30 12V23" fill="none" stroke="#7a5200" stroke-width=".8"/><circle cx="30" cy="6.5" r="2.4" fill="#fff" stroke="#7a5200" stroke-width=".8"/><circle cx="19" cy="13" r="1.4" fill="#fff" stroke="#7a5200" stroke-width=".6"/><circle cx="41" cy="13" r="1.4" fill="#fff" stroke="#7a5200" stroke-width=".6"/><rect x="16" y="22" width="28" height="5" rx="2.5" fill="var(--acc)" stroke="#7a5200" stroke-width=".8"/>',
+    11: '<path d="M39 17Q47 7 54 3Q50 12 42 19z" fill="currentColor" opacity=".85"/><ellipse cx="28" cy="18" rx="13" ry="7" fill="var(--acc)" stroke="#1d2a44" stroke-width="1"/><rect x="16" y="21" width="27" height="5" rx="2" fill="#f0c23e" stroke="#7a5200" stroke-width=".9"/><circle cx="28" cy="12" r="1.6" fill="#f0c23e"/>'
+  };
+  function court(s, r) {
+    const red = R.isRed(s), acc = red ? '#2a56b8' : '#c8102e', suit = d => `<path d="${R.SUIT[s]}" transform="translate(${d} 33) scale(.1)"/>`;
+    const half = `${HEAD[r]}<text x="30" y="47" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-weight="700" font-size="17" fill="currentColor">${R.RANK[r]}</text>${suit(7)}${suit(43)}`;
+    return `<svg viewBox="0 0 60 104" style="--acc:${acc}"><rect x="1" y="1" width="58" height="102" rx="3" fill="#fdf6e3" stroke="currentColor" stroke-width="1.4"/><rect x="4" y="4" width="52" height="96" rx="2" fill="none" stroke="#d9b45e" stroke-width="1"/><path d="M4 52H56" stroke="currentColor" stroke-width=".8" opacity=".35"/>${half}<g transform="rotate(180 30 52)">${half}</g></svg>`;
+  }
   // r: 1 (A) .. 13 (K)
   R.face = (s, r) => {
     const sv = R.svg(s), rk = R.RANK[r];
     let mid;
     if (r === 1) mid = `<div class="c-ace">${sv}</div>`;
-    else if (r > 10) mid = `<div class="c-pic"><span>${rk}</span>${sv}</div>`;
+    else if (r > 10) mid = `<div class="c-pic">${court(s, r)}</div>`;
     else mid = PIPS[r].map(([x, y]) => `<i style="left:${x * 100}%;top:${y * 100}%"${y > .5 ? ' class="f"' : ''}>${sv}</i>`).join('');
     return `<div class="c-cor"><b>${rk}</b>${sv}</div><div class="c-mid">${mid}</div><div class="c-cor c-br"><b>${rk}</b>${sv}</div>`;
   };

@@ -34,19 +34,43 @@
   ];
 
   // game lobby (first page)
+  const CATS = { card: '紙牌', puzzle: '益智', action: '動作' };
+  const CAT = { solitaire: 'card', spider: 'card', freecell: 'card', hearts: 'card', mahjong: 'puzzle', minesweeper: 'puzzle', blocks: 'puzzle', bubbles: 'action', snake: 'action', marbles: 'action', pinball: 'action' };
+  // a short personal record for each card, read from what the games store
+  function record(id) {
+    const g = (k, d) => R.store.get(k, d), won = st => st && st.won ? `贏過 ${st.won} 局` : '';
+    const best = { blocks: 'bk.best', bubbles: 'bb.best', snake: 'sn.best', marbles: 'mz.best', pinball: 'pb.best' }[id];
+    if (best) { const v = g(best, 0); return v ? `最高分 ${v.toLocaleString()}` : ''; }
+    if (id === 'spider') { const st = g('sp.stats', {}); const w = Object.values(st).reduce((a, s) => a + ((s && s.won) || 0), 0); return w ? `贏過 ${w} 局` : ''; }
+    if (id === 'minesweeper') { const b = g('ms.best', {}); const k = ['e', 'i', 'b'].find(k => b[k]); return k ? `${{ b: '初級', i: '中級', e: '高級' }[k]} ${b[k]} 秒` : ''; }
+    return won(g({ solitaire: 'sol.stats', freecell: 'fc.stats', hearts: 'hr.stats', mahjong: 'mj.stats' }[id], {}));
+  }
+  let lbCat = R.store.get('lobby.cat', 'all'); if (lbCat !== 'all' && !CATS[lbCat]) lbCat = 'all';
   const lobby = $('#lobby');
-  lobby.innerHTML = `<div class="lb-in"><header class="lb-head"><img class="lb-logo" src="favicon.svg" alt=""><div><h1>遊戲大廳</h1><p>懷舊遊戲間 · ${LIST.length} 款經典小遊戲，點一下就開始玩</p></div><div class="lb-acts"><button class="btn" data-a="desk">桌面模式</button><button class="btn" data-a="about">關於</button></div></header>`
-    + `<div class="lb-grid">${LIST.map(g => `<button class="gc" data-id="${g.id}" style="--c1:${g.c[0]};--c2:${g.c[1]}"><span class="art">${ICON[g.id]}</span><span class="bd"><b>${g.name}</b><span class="ds">${g.desc}</span><small>${g.hint}</small><span class="btn go">開始遊戲</span></span></button>`).join('')}</div>`
-    + `<p class="lb-foot">進度與最佳紀錄只存在這台瀏覽器 · 遊戲中關閉視窗，或從「開始」功能表選「遊戲大廳」就能回來</p></div>`;
+  const bokeh = Array.from({ length: 9 }, (_, i) => { const s = 60 + (i * 53) % 180; return `<i style="width:${s}px;height:${s}px;left:${(i * 37 + 5) % 95}%;top:${(i * 61 + 10) % 90}%;--d:${16 + i * 3}s;--x:${(i % 2 ? 1 : -1) * (30 + i * 6)}px;--y:${(i % 3 - 1) * 40}px"></i>`; }).join('');
+  function renderLobby() {
+    const n = c => c === 'all' ? LIST.length : LIST.filter(g => CAT[g.id] === c).length;
+    lobby.innerHTML = `<div class="lb-fx" aria-hidden="true">${bokeh}</div><div class="lb-in"><header class="lb-hero"><img class="lb-logo" src="favicon.svg" alt=""><div><h1>遊戲大廳</h1><p>懷舊遊戲間 · ${LIST.length} 款經典小遊戲，點一下就開始玩</p></div><div class="lb-acts"><button class="gl" data-a="desk">桌面模式</button><button class="gl" data-a="about">關於</button></div></header>`
+      + `<nav class="lb-cats" aria-label="遊戲分類">${['all', ...Object.keys(CATS)].map(c => `<button class="gl${c === lbCat ? ' on' : ''}" data-cat="${c}" aria-pressed="${c === lbCat}">${c === 'all' ? '全部' : CATS[c]}<em>${n(c)}</em></button>`).join('')}</nav>`
+      + `<div class="lb-grid">${LIST.map((g, i) => { const r = record(g.id); return `<button class="gc" data-id="${g.id}" style="--c1:${g.c[0]};--c2:${g.c[1]};--i:${i}"${lbCat !== 'all' && CAT[g.id] !== lbCat ? ' hidden' : ''}><span class="art"><span class="tag">${CATS[CAT[g.id]]}</span>${r ? `<span class="rec">${r}</span>` : ''}${ICON[g.id]}<span class="sh"></span></span><span class="bd"><b>${g.name}</b><span class="ds">${g.desc}</span><small>${g.hint}</small><span class="go"><i>開始遊戲</i></span></span></button>`; }).join('')}</div>`
+      + `<p class="lb-foot">進度與最佳紀錄只存在這台瀏覽器 · 遊戲中關閉視窗，或從「開始」功能表選「遊戲大廳」就能回來</p></div>`;
+  }
   lobby.onclick = e => {
     const c = e.target.closest('[data-id]'); if (c) { open(c.dataset.id); return; }
+    const cat = e.target.closest('[data-cat]')?.dataset.cat;
+    if (cat) {
+      lbCat = cat; R.store.set('lobby.cat', cat);
+      lobby.querySelectorAll('[data-cat]').forEach(b => { b.classList.toggle('on', b.dataset.cat === cat); b.setAttribute('aria-pressed', b.dataset.cat === cat); });
+      lobby.querySelectorAll('.gc').forEach(g => { g.hidden = cat !== 'all' && CAT[g.dataset.id] !== cat; g.style.animation = 'none'; g.offsetWidth; g.style.animation = ''; });
+      R.sfx(880, .03, 'triangle', .02); return;
+    }
     const a = e.target.closest('[data-a]')?.dataset.a;
     if (a === 'desk') { lobby.hidden = true; tasks.innerHTML = ''; }
     else if (a === 'about') about();
   };
   function showLobby() {
     closeWin(); smenu.hidden = true; $('#start').classList.remove('on');
-    lobby.hidden = false; lobby.scrollTop = 0;
+    renderLobby(); lobby.hidden = false; lobby.scrollTop = 0;
     tasks.innerHTML = `<button class="btn on">${ICON.home}<span>遊戲大廳</span></button>`;
   }
 
