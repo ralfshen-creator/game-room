@@ -2,10 +2,10 @@
 (() => {
   const R = Retro;
   R.css(`
-.fc{position:absolute;inset:0;overflow:auto;background:radial-gradient(ellipse at 50% 20%,#23964a,#11702f 65%,#0b5624)}
+.fc{position:absolute;inset:0;overflow:auto;background:var(--felt)}
 .fc-b{position:relative;min-height:100%}
 .fc .slot{position:absolute;left:0;top:0;width:var(--cw);height:calc(var(--cw)*1.4);border-radius:calc(var(--cw)*.07);border:2px solid rgba(255,255,255,.3)}
-.fc .slot.cell{background:rgba(0,0,0,.12)}
+.fc .slot.cell{background:rgba(0,0,0,.24)}
 .fc .slot.f::after{content:"A";position:absolute;inset:0;display:grid;place-items:center;color:rgba(255,255,255,.28);font:700 calc(var(--cw)*.42)/1 Georgia,serif}
 .fc .card{transition:transform .17s ease;cursor:pointer;touch-action:none}
 .fc .card.drag{transition:none;cursor:grabbing;box-shadow:4px 8px 12px rgba(0,0,0,.45)}

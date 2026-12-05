@@ -2,7 +2,7 @@
 (() => {
   const R = Retro;
   R.css(`
-.sol{position:absolute;inset:0;overflow:auto;background:radial-gradient(ellipse at 50% 25%,#23964a,#11702f 65%,#0b5624)}
+.sol{position:absolute;inset:0;overflow:auto;background:var(--felt)}
 .sol-b{position:relative;min-height:100%}
 .slot{position:absolute;left:0;top:0;width:var(--cw);height:calc(var(--cw)*1.4);border-radius:calc(var(--cw)*.07);border:2px solid rgba(255,255,255,.3)}
 .slot.f::after{content:"A";position:absolute;inset:0;display:grid;place-items:center;color:rgba(255,255,255,.28);font:700 calc(var(--cw)*.42)/1 Georgia,serif}

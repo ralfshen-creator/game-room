@@ -14,8 +14,10 @@
 .bk-ov[hidden]{display:none}
 .bk-ov h2{margin:0 0 4px;font-size:30px;letter-spacing:4px;text-shadow:0 0 16px rgba(90,190,255,.9)}
 .bk-ov .btn{color:#111;margin:10px auto 0;min-width:120px}
-.bk-keys{font-size:12px;line-height:1.75;color:#d2e6fa}
-.bk-keys kbd{display:inline-block;min-width:16px;padding:0 4px;border-radius:3px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);font:inherit;text-align:center}
+.bk-keys{display:flex;flex-direction:column;gap:5px;font-size:12px;color:#d2e6fa;padding:9px 8px;border:1px solid rgba(255,255,255,.22);border-radius:8px;background:rgba(0,20,60,.25)}
+.bk-keys div{display:flex;align-items:center;gap:3px;white-space:nowrap}
+.bk-keys div kbd:last-of-type{margin-right:4px}
+.bk-keys kbd{display:inline-block;min-width:18px;padding:1px 5px;border-radius:4px;background:linear-gradient(rgba(255,255,255,.32),rgba(255,255,255,.12));border:1px solid rgba(255,255,255,.4);box-shadow:0 1px 0 rgba(0,0,0,.35);font:inherit;line-height:1.3;text-align:center;color:#fff}
 .bk-pad{display:none;gap:6px;width:100%;max-width:440px}
 .bk-pad button{flex:1;height:54px;border-radius:9px;border:1px solid #0b1a30;background:linear-gradient(#6b95cc,#2d5a96 49%,#1c4378 50%,#3473bd);color:#fff;font:700 18px/1 sans-serif;text-shadow:0 1px 2px #000;box-shadow:inset 0 1px rgba(255,255,255,.55);touch-action:none}
 .bk-pad button.on{background:linear-gradient(#a9e4ff,#3fa1e6 49%,#1f7fcc 50%,#56c2ff)}
@@ -58,7 +60,7 @@
 <div class="bk-top">
 <div class="bk-side l"><div class="bk-box"><small>保留</small><canvas class="hold"></canvas></div><div class="bk-box"><small>分數</small><b class="sc">0</b></div><div class="bk-box bk-ln"><small>行數</small><b class="ln">0</b></div><div class="bk-box bk-lv"><small>等級</small><b class="lv">1</b></div></div>
 <div class="bk-side r"><div class="bk-box"><small>下一個</small><canvas class="next"></canvas></div><div class="bk-box bk-best"><small>最高分</small><b class="bs">0</b></div>
-<div class="bk-keys"><kbd>←</kbd><kbd>→</kbd> 移動　<kbd>↓</kbd> 加速<br><kbd>空白</kbd> / <kbd>↑</kbd> 直接落下<br><kbd>Z</kbd> 左轉　<kbd>X</kbd> / <kbd>W</kbd> 右轉<br><kbd>A</kbd> / <kbd>Q</kbd> 轉 180°<br><kbd>C</kbd> / <kbd>Shift</kbd> 保留　<kbd>P</kbd> 暫停</div></div>
+<div class="bk-keys"><div><kbd>←</kbd><kbd>→</kbd>移動</div><div><kbd>↓</kbd>加速</div><div><kbd>空白</kbd><kbd>↑</kbd>落下</div><div><kbd>Z</kbd>左轉</div><div><kbd>X</kbd><kbd>W</kbd>右轉</div><div><kbd>A</kbd><kbd>Q</kbd>轉 180°</div><div><kbd>C</kbd><kbd>Shift</kbd>保留</div><div><kbd>P</kbd>暫停</div></div></div>
 </div>
 <div class="bk-well"><canvas class="bd"></canvas><div class="bk-ov"></div></div>
 <div class="bk-pad"><button class="hd" data-b="hold">保留</button><button data-b="left">◀</button><button data-b="down">▼</button><button data-b="right">▶</button><button data-b="cw">⟳</button><button class="hd" data-b="drop">落下</button></div>

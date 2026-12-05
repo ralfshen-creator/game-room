@@ -2,7 +2,8 @@
 (() => {
   const R = Retro;
   R.css(`
-.ms{display:block;width:max-content;margin:0 auto;padding:10px;background:linear-gradient(#e9f0f8,#cfdbea);--cs:26px}
+.win .wb:has(>.ms){background:radial-gradient(ellipse 80% 60% at 50% 15%,#4aa3ec,#1d62b5 55%,#0d3a78)}
+.ms{display:block;width:max-content;margin:14px auto;padding:12px;background:linear-gradient(#f7faff,#dae5f2);border:1px solid rgba(255,255,255,.9);border-radius:12px;box-shadow:0 0 0 1px rgba(10,40,90,.45),0 14px 34px rgba(0,15,50,.45),inset 0 1px 0 #fff;--cs:26px}
 .ms-top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;margin-bottom:10px;background:linear-gradient(#fdfeff,#e2eaf4);border-color:#9fb1c8;border-radius:5px}
 .ms .led{border-radius:4px;background:linear-gradient(#07111f,#122540);color:#7fe3ff;text-shadow:0 0 6px rgba(80,200,255,.7);box-shadow:inset 0 2px 4px rgba(0,0,0,.8)}
 .ms-mid{display:flex;gap:6px}
@@ -12,7 +13,7 @@
 .cl{width:var(--cs);height:var(--cs);display:grid;place-items:center;border-radius:3px;background:linear-gradient(160deg,#a6d4fb 0,#5aa2e8 45%,#2f74c9 55%,#4b97e3 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.45),inset 0 -2px 3px rgba(0,30,80,.25);font:700 calc(var(--cs)*.66)/1 Tahoma,Verdana,"Segoe UI",sans-serif;cursor:pointer}
 .cl:not(.o):not(.p):hover{background:linear-gradient(160deg,#d9f0ff 0,#8cc8ff 45%,#4f97e6 55%,#7bbaf5 100%)}
 .cl svg{width:72%;height:72%;display:block}
-.cl.o,.cl.p{background:linear-gradient(#e8eef5,#d7e1ec);box-shadow:inset 0 0 0 1px rgba(120,145,175,.45);cursor:default}
+.cl.o,.cl.p{background:linear-gradient(#dfe7f1,#eef3f9);box-shadow:inset 0 1px 3px rgba(30,60,100,.35),inset 0 0 0 1px rgba(120,145,175,.4);cursor:default;text-shadow:0 1px 0 #fff}
 .cl.x{background:radial-gradient(#ff8a7a,#d8261a)}
 .n1{color:#3346c4}.n2{color:#1f7a1f}.n3{color:#b5241b}.n4{color:#1d2a8a}.n5{color:#7a1a12}.n6{color:#0f7676}.n7{color:#222}.n8{color:#666}
 `);

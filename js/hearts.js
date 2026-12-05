@@ -2,17 +2,17 @@
 (() => {
   const R = Retro;
   R.css(`
-.hr{position:absolute;inset:0;display:grid;grid-template:"n n n" auto "w t e" minmax(0,1fr) "h h h" auto "b b b" auto/auto minmax(0,1fr) auto;background:radial-gradient(ellipse at 50% 40%,#2f8a57,#17593a 70%,#0f4229);color:#fff;overflow:hidden}
+.hr{position:absolute;inset:0;display:grid;grid-template:"n n n" auto "w t e" minmax(0,1fr) "h h h" auto "b b b" auto/auto minmax(0,1fr) auto;background:var(--felt);color:#fff;overflow:hidden}
 .hr .seat{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 10px}
 .hr .seat.n{grid-area:n}.hr .seat.w{grid-area:w;justify-content:center}.hr .seat.e{grid-area:e;justify-content:center}
-.hr .nm{font-weight:700;background:rgba(0,0,0,.35);padding:2px 12px;border-radius:12px;white-space:nowrap}
-.hr .nm.turn{background:#ffd24a;color:#222}
+.hr .nm{font-weight:700;padding:3px 14px;border-radius:13px;white-space:nowrap;border:1px solid rgba(255,255,255,.35);background:linear-gradient(rgba(255,255,255,.22),rgba(255,255,255,.04) 50%,rgba(0,0,0,.18) 51%,rgba(0,0,0,.3));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 6px rgba(0,0,0,.3);text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.hr .nm.turn{background:linear-gradient(#fff3b0,#ffd24a 50%,#f2b51c 51%,#ffd24a);color:#3a2600;text-shadow:none;border-color:#c98a00;box-shadow:0 0 14px rgba(255,210,74,.8)}
 .hr .pts{font-size:13px;white-space:nowrap;opacity:.92}
 .hr .mini{position:relative}
 .hr .mini .card{box-shadow:none}
 .hr .trick{grid-area:t;position:relative}
 .hr .trick .card{transition:left .4s ease,top .4s ease,opacity .4s ease}
-.hr .msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.45);padding:6px 14px;border-radius:6px;font-size:15px;text-align:center;width:max-content;max-width:min(260px,62vw);z-index:20;pointer-events:none}
+.hr .msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:linear-gradient(rgba(10,40,25,.72),rgba(0,20,10,.78));border:1px solid rgba(255,255,255,.3);box-shadow:0 4px 14px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.2);padding:7px 16px;border-radius:10px;font-size:15px;text-align:center;width:max-content;max-width:min(260px,62vw);z-index:20;pointer-events:none}
 .hr .msg:empty{display:none}
 .hr .hand{grid-area:h;position:relative;height:calc(var(--cw)*1.4 + 24px);margin:0 8px}
 .hr .hand .card{top:18px;transition:top .12s,filter .12s;cursor:default}

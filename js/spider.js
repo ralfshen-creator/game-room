@@ -2,7 +2,7 @@
 (() => {
   const R = Retro;
   R.css(`
-.spd{position:absolute;inset:0;overflow:auto;background:radial-gradient(ellipse at 50% 20%,#23964a,#11702f 65%,#0b5624)}
+.spd{position:absolute;inset:0;overflow:auto;background:var(--felt)}
 .spd-b{position:relative;min-height:100%}
 .spd .slot{position:absolute;left:0;top:0;width:var(--cw);height:calc(var(--cw)*1.4);border-radius:calc(var(--cw)*.07);border:2px solid rgba(255,255,255,.28)}
 .spd .slot.st{cursor:pointer}
