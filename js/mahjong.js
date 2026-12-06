@@ -225,6 +225,7 @@
         done = true; clearInterval(timer);
         const st = R.store.get('mj.stats', { played: 1, won: 0, best: {} }); st.won++; st.best ||= {};
         const rec = !st.best[lay] || secs < st.best[lay]; if (rec) st.best[lay] = secs; R.store.set('mj.stats', st);
+        R.submit && R.submit('mahjong', lay, secs);
         R.tune([523, 659, 784, 1047, 784, 1047, 1319], .09);
         fireworks(() => api.dialog({ title: '恭喜清盤！', html: `<p>「${LAYOUTS[lay].name}」全部配對完成，用時 <b>${R.fmt(secs)}</b>${shuffles ? `，洗牌 ${shuffles} 次` : ''}。</p>${rec ? '<p>這是這個版面最快的一次！</p>' : ''}`, buttons: [{ label: '再玩一局', act: deal }, { label: '關閉' }] }));
       }

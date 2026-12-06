@@ -143,6 +143,7 @@
       function gameOver() {
         state = 'over'; soft = false; dir = 0; R.sfx(200, .7, 'sawtooth', .05, 50);
         const rec = score > best; if (rec) { best = score; R.store.set('bk.best', best); el.bs.textContent = best; }
+        R.submit && R.submit('blocks', '', score);
         hud(); overlay();
         api.dialog({ title: '遊戲結束', html: `<p>得分 <b>${score}</b>，消了 ${lines} 行，到達等級 ${level}。</p>${rec ? '<p><b>新的最高分！</b></p>' : `<p>最高分：${best}</p>`}`, buttons: [{ label: '再玩一次', act: newGame }, { label: '關閉' }] });
       }

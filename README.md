@@ -20,7 +20,11 @@
 python -m http.server 8765
 ```
 
-最佳紀錄只存在瀏覽器的 localStorage。
+最佳紀錄存在瀏覽器的 localStorage。
+
+## 帳號與排行榜
+
+玩家可以註冊帳號，最佳成績會上傳到各遊戲的排行榜（Supabase）。設定步驟見 [supabase/README.md](supabase/README.md)；`js/config.js` 留空時這個功能會自動關閉。
 
 ## 網址
 

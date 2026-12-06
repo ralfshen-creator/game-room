@@ -127,6 +127,7 @@
       function gameOver() {
         state = 'over'; shot = null; R.sfx(200, .7, 'sawtooth', .05, 50);
         const rec = score > best; if (rec) { best = score; R.store.set('bb.best', best); el.bs.textContent = best; }
+        R.submit && R.submit('bubbles', '', score);
         overlay(); hud();
         api.dialog({ title: '遊戲結束', html: `<p>泡泡碰到底線了。得分 <b>${score}</b>，打到第 ${level} 關。</p>${rec ? '<p><b>新的最高分！</b></p>' : `<p>最高分：${best}</p>`}`, buttons: [{ label: '再玩一次', act: newGame }, { label: '關閉' }] });
       }

@@ -180,6 +180,7 @@
         if (done) return; done = true; clearInterval(timer);
         const st = R.store.get('fc.stats', { played: 1, won: 0, streak: 0, best: 0 }); st.won++; st.streak = (st.streak || 0) + 1;
         const rec = !st.best || secs < st.best; if (rec) st.best = secs; R.store.set('fc.stats', st);
+        R.submit && R.submit('freecell', '', secs);
         R.tune([523, 659, 784, 1047]); stat();
         cascade(() => api.dialog({ title: '恭喜完成！', html: `<p>第 ${gameNo} 局完成，用時 <b>${R.fmt(secs)}</b>、${S.moves} 步。</p>${rec ? '<p>這是你最快的一次！</p>' : ''}<p>目前連勝 ${st.streak} 局。</p>`, buttons: [{ label: '再玩一局', act: () => deal() }, { label: '關閉' }] }));
       }

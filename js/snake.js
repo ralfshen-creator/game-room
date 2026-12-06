@@ -90,6 +90,7 @@
         const st = R.store.get('sn.stats', { played: 1, longest: 3, eaten: 0 });
         st.longest = Math.max(st.longest, snake.length); st.eaten += eaten; R.store.set('sn.stats', st);
         const rec = score > best; if (rec) { best = score; R.store.set('sn.best', best); el.bs.textContent = best; }
+        R.submit && R.submit('snake', '', score);
         return rec;
       }
       function gameOver() {

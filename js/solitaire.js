@@ -141,6 +141,7 @@
         if (done) return; done = true; clearInterval(timer);
         const bonus = secs > 30 ? Math.round(700000 / secs) : 0; S.score += bonus; stat();
         const st = R.store.get('sol.stats', { played: 1, won: 0, best: 0 }); st.won++; const rec = S.score > st.best; if (rec) st.best = S.score; R.store.set('sol.stats', st);
+        R.submit && R.submit('solitaire', 'd' + mode, S.score);
         R.tune([523, 659, 784, 1047]);
         const show = () => api.dialog({
           title: '恭喜完成！',

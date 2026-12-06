@@ -118,7 +118,10 @@ button{font:inherit;color:inherit}
 .lb-logo{flex:none;width:68px;height:68px;filter:drop-shadow(0 0 18px rgba(120,210,255,.7)) drop-shadow(0 4px 8px rgba(0,20,60,.5))}
 .lb-hero h1{margin:0;font:700 clamp(28px,4.6vw,44px)/1.1 "Noto Sans TC",sans-serif;letter-spacing:2px;text-shadow:0 2px 14px rgba(0,30,80,.6);background:linear-gradient(#fff 40%,#cfeaff);-webkit-background-clip:text;background-clip:text;color:transparent}
 .lb-hero p{margin:6px 0 0;font-size:15px;color:#d6ebff}
-.lb-acts{margin-left:auto;display:flex;gap:8px}
+.lb-acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.lb-acts .gl{display:flex;align-items:center;gap:6px}.lb-rk svg{width:22px;height:22px;margin-left:-6px}
+.lb-rk{background:linear-gradient(rgba(255,226,120,.55),rgba(240,170,30,.35) 50%,rgba(200,130,10,.3) 51%,rgba(255,200,80,.45));border-color:rgba(255,230,150,.8)}
+.lb-me i{width:22px;height:22px;margin-left:-8px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:12px;background:linear-gradient(160deg,#ffd86b,#e08a12);color:#3a2600;text-shadow:none}
 .gl{padding:6px 16px;min-height:34px;border-radius:17px;border:1px solid rgba(255,255,255,.55);background:linear-gradient(rgba(255,255,255,.32),rgba(255,255,255,.1) 50%,rgba(255,255,255,.04) 51%,rgba(255,255,255,.18));color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 2px 8px rgba(0,20,60,.3);cursor:pointer;transition:background .15s,box-shadow .15s}
 .gl:hover{background:linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,.18) 50%,rgba(140,210,255,.2) 51%,rgba(160,225,255,.4));box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 0 14px rgba(140,215,255,.6)}
 .gl:focus-visible{outline:2px solid #ffcf3f;outline-offset:2px}
@@ -194,6 +197,8 @@ button{font:inherit;color:inherit}
   <div id="tray"><button id="mute" aria-label="音效開關"></button><span id="clock"></span></div>
 </div>
 <script src="js/common.js"></script>
+<script src="js/config.js"></script>
+<script src="js/cloud.js"></script>
 <script src="js/solitaire.js"></script>
 <script src="js/spider.js"></script>
 <script src="js/freecell.js"></script>
@@ -205,6 +210,7 @@ button{font:inherit;color:inherit}
 <script src="js/hearts.js"></script>
 <script src="js/minesweeper.js"></script>
 <script src="js/pinball.js"></script>
+<script src="js/ranks.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

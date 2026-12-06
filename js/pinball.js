@@ -72,6 +72,7 @@
         if (balls <= 0) {
           over = true; b.st = 'gone';
           if (score > best) { best = score; R.store.set('pb.best', best); say('新紀錄！', 0); } else say('遊戲結束', 0);
+          R.submit && R.submit('pinball', '', score);
         } else { say(`剩下 ${balls} 顆球`); toReady(); }
       }
 

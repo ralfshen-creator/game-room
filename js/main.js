@@ -19,6 +19,8 @@
     minesweeper: `<svg viewBox="0 0 64 64"><rect x="4" y="4" width="56" height="56" fill="#c3c3c3" stroke="#222" stroke-width="2"/><path d="M6 6h52v4H10v48H6z" fill="#fff"/><g stroke="#000" stroke-width="4"><path d="M32 12v40M12 32h40M18 18l28 28M46 18L18 46"/></g><circle cx="32" cy="32" r="13"/><circle cx="27" cy="27" r="3.6" fill="#fff"/></svg>`,
     pinball: `<svg viewBox="0 0 64 64"><rect x="6" y="3" width="52" height="58" rx="10" fill="#1a0b3d" stroke="#222" stroke-width="2"/><circle cx="20" cy="18" r="6" fill="#ff3fa4" stroke="#7cf9ff" stroke-width="2"/><circle cx="40" cy="22" r="6" fill="#ff3fa4" stroke="#7cf9ff" stroke-width="2"/><path d="M13 50l12 4M51 50l-12 4" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="31" cy="38" r="6" fill="#e8eef5" stroke="#555"/><circle cx="29" cy="36" r="2" fill="#fff"/><path d="M38 33l10-8M36 29l8-9" stroke="#ffcf3f" stroke-width="2" stroke-linecap="round"/></svg>`
   };
+  ICON.ranks = `<svg viewBox="0 0 64 64"><defs><linearGradient id="tro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2a8"/><stop offset=".5" stop-color="#f3be2a"/><stop offset="1" stop-color="#b9820a"/></linearGradient></defs><path d="M18 6h28v16a14 14 0 0 1-28 0z" fill="url(#tro)" stroke="#8a5a00" stroke-width="2"/><path d="M18 11H8q0 13 12 16M46 11h10q0 13-12 16" fill="none" stroke="#f3be2a" stroke-width="4"/><path d="M27 35h10v9H27z" fill="#e0a92a" stroke="#8a5a00" stroke-width="1.5"/><rect x="17" y="44" width="30" height="12" rx="3" fill="#7a4a12" stroke="#3a2206" stroke-width="2"/><rect x="24" y="48" width="16" height="4" rx="1" fill="#f3be2a"/><path d="M24 10h4v16q-4-3-4-8z" fill="#fff" opacity=".55"/><path d="M32 12l2 4 4.5.6-3.3 3 .9 4.4-4.1-2.2-4.1 2.2.9-4.4-3.3-3 4.5-.6z" fill="#fff" opacity=".85"/></svg>`;
+  R.ICON = ICON;
   const LIST = [
     { id: 'solitaire', c: ['#3fae5f', '#17602f'], name: '接龍', desc: '經典 Klondike 接龍：把 52 張牌依花色從 A 疊到 K。', hint: '拖曳或點一下卡牌移動 · 可切換抽一張／抽三張' },
     { id: 'spider', c: ['#5b8fd6', '#1d4785'], name: '蜘蛛紙牌', desc: '兩副牌、十欄：把同花色從 K 排到 A 收走，集滿 8 組過關。', hint: '1／2／4 種花色三種難度 · H 提示 · Ctrl+Z 復原' },
@@ -48,12 +50,20 @@
   let lbCat = R.store.get('lobby.cat', 'all'); if (lbCat !== 'all' && !CATS[lbCat]) lbCat = 'all';
   const lobby = $('#lobby');
   const bokeh = Array.from({ length: 9 }, (_, i) => { const s = 60 + (i * 53) % 180; return `<i style="width:${s}px;height:${s}px;left:${(i * 37 + 5) % 95}%;top:${(i * 61 + 10) % 90}%;--d:${16 + i * 3}s;--x:${(i % 2 ? 1 : -1) * (30 + i * 6)}px;--y:${(i % 3 - 1) * 40}px"></i>`; }).join('');
+  function acctBtns() {
+    const C = R.cloud, u = C.on && C.user(), nm = u ? (u.nickname || u.email) : '';
+    if (!C.on) return '';
+    return `<button class="gl lb-rk" data-a="ranks">${ICON.ranks}排行榜</button>` + (!C.on ? '' : u
+      ? `<button class="gl lb-me" data-a="me" title="我的成績"><i>${nm.slice(0, 1).replace(/[&<>"']/g, '')}</i>${nm.replace(/[&<>"']/g, '')}</button>`
+      : `<button class="gl" data-a="login">登入／註冊</button>`);
+  }
+  R.cloud.onChange(() => { if (!lobby.hidden) renderLobby(); });
   function renderLobby() {
     const n = c => c === 'all' ? LIST.length : LIST.filter(g => CAT[g.id] === c).length;
-    lobby.innerHTML = `<div class="lb-fx" aria-hidden="true">${bokeh}</div><div class="lb-in"><header class="lb-hero"><img class="lb-logo" src="favicon.svg" alt=""><div><h1>遊戲大廳</h1><p>懷舊遊戲間 · ${LIST.length} 款經典小遊戲，點一下就開始玩</p></div><div class="lb-acts"><button class="gl" data-a="desk">桌面模式</button><button class="gl" data-a="about">關於</button></div></header>`
+    lobby.innerHTML = `<div class="lb-fx" aria-hidden="true">${bokeh}</div><div class="lb-in"><header class="lb-hero"><img class="lb-logo" src="favicon.svg" alt=""><div><h1>遊戲大廳</h1><p>懷舊遊戲間 · ${LIST.length} 款經典小遊戲，點一下就開始玩</p></div><div class="lb-acts">${acctBtns()}<button class="gl" data-a="desk">桌面模式</button><button class="gl" data-a="about">關於</button></div></header>`
       + `<nav class="lb-cats" aria-label="遊戲分類">${['all', ...Object.keys(CATS)].map(c => `<button class="gl${c === lbCat ? ' on' : ''}" data-cat="${c}" aria-pressed="${c === lbCat}">${c === 'all' ? '全部' : CATS[c]}<em>${n(c)}</em></button>`).join('')}</nav>`
       + `<div class="lb-grid">${LIST.map((g, i) => { const r = record(g.id); return `<button class="gc" data-id="${g.id}" style="--c1:${g.c[0]};--c2:${g.c[1]};--i:${i}"${lbCat !== 'all' && CAT[g.id] !== lbCat ? ' hidden' : ''}><span class="art"><span class="tag">${CATS[CAT[g.id]]}</span>${r ? `<span class="rec">${r}</span>` : ''}${ICON[g.id]}<span class="sh"></span></span><span class="bd"><b>${g.name}</b><span class="ds">${g.desc}</span><small>${g.hint}</small><span class="go"><i>開始遊戲</i></span></span></button>`; }).join('')}</div>`
-      + `<p class="lb-foot">進度與最佳紀錄只存在這台瀏覽器 · 遊戲中關閉視窗，或從「開始」功能表選「遊戲大廳」就能回來</p></div>`;
+      + `<p class="lb-foot">${R.cloud.on ? (R.cloud.user() ? '你的最佳成績會自動上傳到排行榜' : '最佳紀錄存在這台瀏覽器 · 登入後成績會上傳到排行榜') : '進度與最佳紀錄只存在這台瀏覽器'} · 遊戲中關閉視窗，或從「開始」功能表選「遊戲大廳」就能回來</p></div>`;
   }
   lobby.onclick = e => {
     const c = e.target.closest('[data-id]'); if (c) { open(c.dataset.id); return; }
@@ -67,6 +77,7 @@
     const a = e.target.closest('[data-a]')?.dataset.a;
     if (a === 'desk') { lobby.hidden = true; tasks.innerHTML = ''; }
     else if (a === 'about') about();
+    else if (a === 'ranks' || a === 'login' || a === 'me') { R.cloud.want = a === 'ranks' ? '' : a; open('ranks'); dispatchEvent(new CustomEvent('cloud:show', { detail: R.cloud.want })); R.cloud.want = ''; }
   };
   function showLobby() {
     closeWin(); smenu.hidden = true; $('#start').classList.remove('on');
@@ -75,7 +86,7 @@
   }
 
   // desktop icons + start menu
-  const all = [{ id: 'home', name: '遊戲大廳' }, ...LIST];
+  const all = [{ id: 'home', name: '遊戲大廳' }, ...(R.cloud.on ? [{ id: 'ranks', name: '排行榜' }] : []), ...LIST];
   $('#icons').innerHTML = all.map(g => `<button class="icon" data-id="${g.id}">${ICON[g.id]}<span>${g.name}</span></button>`).join('');
   $('#icons').onclick = e => { const b = e.target.closest('.icon'); if (b) open(b.dataset.id); };
   $('.its', smenu).innerHTML = all.map(g => `<button data-id="${g.id}">${ICON[g.id]}${g.name}</button>`).join('') + '<hr><button data-id="about">關於</button>';
@@ -194,7 +205,7 @@
     return () => v.remove();
   }
   function about() {
-    dialog({ title: '關於懷舊遊戲間', html: `<p>十一款經典桌面小遊戲的網頁版：接龍、蜘蛛紙牌、新接龍、麻將配對、方塊遊戲、泡泡射擊、貪食蛇、連珠射手、傷心小棧、踩地雷，和一台原創彈珠檯。</p><p>全部在瀏覽器裡執行，不需安裝。最佳紀錄只存在這台裝置的瀏覽器。</p><p>右下角喇叭可以開關音效。</p>` });
+    dialog({ title: '關於懷舊遊戲間', html: `<p>十一款經典桌面小遊戲的網頁版：接龍、蜘蛛紙牌、新接龍、麻將配對、方塊遊戲、泡泡射擊、貪食蛇、連珠射手、傷心小棧、踩地雷，和一台原創彈珠檯。</p><p>全部在瀏覽器裡執行，不需安裝。最佳紀錄存在這台裝置的瀏覽器${R.cloud.on ? '；註冊帳號並登入後，成績也會上傳到排行榜' : ''}。</p><p>右下角喇叭可以開關音效。</p>` });
   }
 
   // tray

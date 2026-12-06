@@ -88,7 +88,7 @@
         state = 'won'; clearInterval(timer);
         for (let j = 0; j < C * Rw; j++) if (mine[j] && !flag[j]) { flag[j] = 1; upd(j); }
         flags = M; counters(); face('win'); stat(); R.tune([659, 784, 1047, 1319]);
-        const best = R.store.get('ms.best', {});
+        const best = R.store.get('ms.best', {}); R.submit && R.submit('minesweeper', lv, secs);
         if (!best[lv] || secs < best[lv]) {
           best[lv] = secs; R.store.set('ms.best', best);
           api.dialog({ title: '新紀錄！', html: `<p>你用 <b>${secs} 秒</b>完成了${LV[lv].n}，是這台瀏覽器上的最快紀錄。</p>`, buttons: [{ label: '再玩一次', act: init }, { label: '關閉' }] });

@@ -145,6 +145,7 @@
       }
       function gameOver() {
         state = 'over'; const rec = score > best; if (rec) { best = score; R.store.set('mz.best', best); el.bs.textContent = best; }
+        R.submit && R.submit('marbles', '', score);
         overlay(); hud();
         api.dialog({ title: '遊戲結束', html: `<p>彈珠滾進洞裡了。得分 <b>${score}</b>，打到第 ${level} 關。</p>${rec ? '<p><b>新的最高分！</b></p>' : `<p>最高分：${best}</p>`}`, buttons: [{ label: '再玩一次', act: newGame }, { label: '關閉' }] });
       }

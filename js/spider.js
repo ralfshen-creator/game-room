@@ -168,6 +168,7 @@
         done = true; clearInterval(timer);
         const st = R.store.get('sp.stats', {}), k = 's' + suits; st[k] = st[k] || { played: 1, won: 0, best: 0 }; st[k].won++;
         const rec = S.score > st[k].best; if (rec) st[k].best = S.score; R.store.set('sp.stats', st);
+        R.submit && R.submit('spider', k, S.score);
         R.tune([523, 659, 784, 1047, 1319]); stat();
         cascade(() => api.dialog({ title: '恭喜完成！', html: `<p>${suits} 種花色，用時 <b>${R.fmt(secs)}</b>、${S.moves} 步，得分 <b>${S.score}</b>。</p>${rec ? '<p>這是這個難度的新最高分！</p>' : ''}`, buttons: [{ label: '再玩一局', act: deal }, { label: '關閉' }] }));
       }
