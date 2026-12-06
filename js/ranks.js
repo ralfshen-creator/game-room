@@ -51,6 +51,9 @@
 .rk-card .acts .gb{flex:1;padding:9px 12px;font-size:15px;color:#13233d;background:linear-gradient(180deg,#fff,#e3eaf3);border-color:#9fb3cf;box-shadow:0 1px 2px rgba(0,0,0,.15)}
 .rk-card .acts .gb.pri{color:#fff;background:linear-gradient(180deg,#7fd0ff,#2b8be0 50%,#1a6dc4 51%,#3aa0ff);border-color:#0d4c8f}
 .rk-card .acts .gb:disabled{opacity:.6;cursor:wait}
+.rk-card .ggl{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:4px;padding:9px 12px;font:inherit;font-size:15px;border-radius:999px;cursor:pointer;color:#13233d;background:linear-gradient(180deg,#fff,#eef2f7);border:1px solid #9fb3cf;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.rk-card .ggl:hover{background:#fff}.rk-card .ggl svg{width:18px;height:18px}
+.rk-card .or{display:flex;align-items:center;gap:8px;margin:12px 0 0;color:#6a7a92;font-size:12px}.rk-card .or::before,.rk-card .or::after{content:"";flex:1;height:1px;background:#d3dce8}
 .rk-card .links{display:flex;justify-content:space-between;margin-top:12px;font-size:13px}
 .rk-card .links a{color:#1a6dc4;cursor:pointer;text-decoration:underline}
 .rk-card table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
@@ -59,8 +62,8 @@
 @media (max-width:520px){.rk-top{flex-wrap:wrap}.rk-row{grid-template-columns:36px 1fr auto;padding:7px 8px}.rk-date{display:none}.rk-list{margin:6px 8px 0}.rk-games,.rk-vars{padding:4px 8px}}
 `);
   const TROPHY = '<svg viewBox="0 0 48 48"><path d="M14 6h20v12a10 10 0 0 1-20 0z" fill="url(#rkg)" stroke="#9a6400" stroke-width="1.5"/><path d="M14 10H7q0 10 9 12M34 10h7q0 10-9 12" fill="none" stroke="#f3be2a" stroke-width="3"/><path d="M20 27h8v7h-8z" fill="#e0a92a" stroke="#9a6400"/><rect x="14" y="34" width="20" height="7" rx="2" fill="#7a4a12" stroke="#4a2a06"/><path d="M18 9h3v12q-3-2-3-6z" fill="#fff" opacity=".55"/><defs><linearGradient id="rkg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2a8"/><stop offset=".5" stop-color="#f3be2a"/><stop offset="1" stop-color="#b9820a"/></linearGradient></defs></svg>';
+  const GOOGLE = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-  const NICK = /^[^\s<>&"']{2,12}$/;
 
   Games.ranks = {
     title: '排行榜', w: 680, h: 660,
@@ -79,7 +82,7 @@
         q('.rk-acct').innerHTML = !C.on ? '' : u
           ? `<span class="rk-me-chip"><i>${esc((u.nickname || '?').slice(0, 1))}</i>${esc(u.nickname || u.email)}</span><button class="gb" data-a="me">我的成績</button>`
           : `<button class="gb pri" data-a="login">登入</button><button class="gb" data-a="signup">註冊</button>`;
-        api.status(['排行榜', !C.on ? '尚未開放' : u ? `已登入：${u.nickname || u.email}` : '未登入', C.label(g, v)]);
+        api.status(['排行榜', !C.on ? (C.error || '尚未開放') : u ? `已登入：${u.nickname || u.email}` : '未登入', C.label(g, v)]);
       }
       function renderNav() {
         q('.rk-games').innerHTML = games.map(id => `<button class="gb${id === g ? ' on' : ''}" data-g="${id}">${(R.ICON && R.ICON[id]) || ''}${C.NAMES[id]}</button>`).join('');
@@ -89,15 +92,15 @@
       }
       function renderList() {
         const L = q('.rk-list'), u = C.user();
-        if (!C.on) { L.innerHTML = `<div class="rk-msg">排行榜還沒開放。<br>目前成績只記在這台瀏覽器裡。</div>`; return; }
+        if (!C.on) { L.innerHTML = `<div class="rk-msg">${C.error ? esc(C.error) + '。' : '排行榜還沒開放。'}<br>目前成績只記在這台瀏覽器裡。</div>`; return; }
         if (err) { L.innerHTML = `<div class="rk-msg">${esc(err)}<br><button class="gb" data-a="reload">重試</button></div>`; return; }
         if (!rows) { L.innerHTML = `<div class="rk-msg">載入中…</div>`; return; }
         if (!rows.length) { L.innerHTML = `<div class="rk-msg">這個榜還沒有人上榜，<br>來當第一名吧！</div>`; return; }
         let rank = 0, prev = null;
         L.innerHTML = rows.map((r, i) => {
           if (r.value !== prev) { rank = i + 1; prev = r.value; }
-          const d = new Date(r.updated_at), m = rank <= 3 ? ` m m${rank}` : '';
-          return `<div class="rk-row${u && r.user_id === u.id ? ' me' : ''}"><span class="rk-n${m}">${rank}</span><span class="rk-nick">${esc((r.profiles && r.profiles.nickname) || '玩家')}</span><span class="rk-val">${C.fmt(g, v, r.value)}</span><span class="rk-date">${d.getMonth() + 1}/${d.getDate()}</span></div>`;
+          const d = r.at, m = rank <= 3 ? ` m m${rank}` : '';
+          return `<div class="rk-row${u && r.uid === u.id ? ' me' : ''}"><span class="rk-n${m}">${rank}</span><span class="rk-nick">${esc(r.nickname || '玩家')}</span><span class="rk-val">${C.fmt(g, v, r.value)}</span><span class="rk-date">${d.getMonth() + 1}/${d.getDate()}</span></div>`;
         }).join('');
       }
       function renderFoot() {
@@ -143,19 +146,18 @@
       const btns = (ok, cancel = '取消') => `<p class="err" role="alert"></p><div class="acts"><button type="button" class="gb" data-a="cancel">${cancel}</button><button class="gb pri">${ok}</button></div>`;
       const views = {
         login() {
-          form(`<h3>登入</h3><p class="sub">登入後，成績會自動上傳到排行榜。</p>${field('email', 'Email', 'email', 'autocomplete="email" required')}${field('pw', '密碼', 'password', 'autocomplete="current-password" required')}${btns('登入')}<div class="links"><a data-a="signup">還沒有帳號？註冊</a><a data-a="forgot">忘記密碼</a></div>`,
-            async d => { if (!d.email || !d.pw) throw new Error('請輸入 Email 和密碼'); await C.signIn(d.email.trim(), d.pw); close(); C.toast(`歡迎回來，${C.user().nickname}！`); load(true); });
+          form(`<h3>登入</h3><p class="sub">登入後，成績會自動上傳到排行榜。</p><button type="button" class="ggl" data-a="google">${GOOGLE}用 Google 帳號登入</button><p class="or">或用 Email</p>${field('email', 'Email', 'email', 'autocomplete="email" required')}${field('pw', '密碼', 'password', 'autocomplete="current-password" required')}${btns('登入')}<div class="links"><a data-a="signup">還沒有帳號？註冊</a><a data-a="forgot">忘記密碼</a></div>`,
+            async d => { if (!d.email || !d.pw) throw new Error('請輸入 Email 和密碼'); await C.signIn(d.email.trim(), d.pw); afterIn(); });
         },
         signup() {
-          form(`<h3>註冊帳號</h3><p class="sub">免費註冊，暱稱會顯示在排行榜上。</p>${field('nick', '暱稱', 'text', 'maxlength="12" autocomplete="nickname" required')}<div class="hint">2～12 個字，不能有空白或 &lt; &gt; &amp; 等符號</div>${field('email', 'Email', 'email', 'autocomplete="email" required')}${field('pw', '密碼', 'password', 'autocomplete="new-password" minlength="6" required')}<div class="hint">至少 6 個字元</div>${btns('註冊')}<div class="links"><a data-a="login">已經有帳號？登入</a></div><p class="note">我們只用 Email 來登入和重設密碼，不會寄廣告或公開你的 Email。排行榜只顯示暱稱和成績。</p>`,
-            async (d, f) => {
+          form(`<h3>註冊帳號</h3><p class="sub">免費註冊，暱稱會顯示在排行榜上。</p><button type="button" class="ggl" data-a="google">${GOOGLE}用 Google 帳號註冊</button><p class="or">或用 Email</p>${field('nick', '暱稱', 'text', 'maxlength="12" autocomplete="nickname" required')}<div class="hint">2～12 個字，不能有空白或 &lt; &gt; &amp; / 等符號</div>${field('email', 'Email', 'email', 'autocomplete="email" required')}${field('pw', '密碼', 'password', 'autocomplete="new-password" minlength="6" required')}<div class="hint">至少 6 個字元</div>${btns('註冊')}<div class="links"><a data-a="login">已經有帳號？登入</a></div><p class="note">我們只用 Email 來登入和重設密碼，不會寄廣告或公開你的 Email。排行榜只顯示暱稱和成績。</p>`,
+            async d => {
               const nick = (d.nick || '').trim();
-              if (!NICK.test(nick)) throw new Error('暱稱要 2～12 個字，不能有空白或 < > & 等符號');
+              if (!C.NICK.test(nick)) throw new Error('暱稱要 2～12 個字，不能有空白或 < > & / 等符號');
               if (!/^\S+@\S+\.\S+$/.test(d.email || '')) throw new Error('Email 格式不正確');
               if ((d.pw || '').length < 6) throw new Error('密碼至少要 6 個字元');
-              const r = await C.signUp(d.email.trim(), d.pw, nick);
-              if (r === 'in') { close(); C.toast(`註冊完成，歡迎 ${nick}！`); load(true); return; }
-              f.innerHTML = `<h3>快完成了！</h3><p class="ok">確認信已寄到 <b>${esc(d.email.trim())}</b>。<br>打開信裡的連結，就會回到這裡並自動登入。</p><p class="note">沒收到的話，看看垃圾郵件匣。</p><div class="acts"><button type="button" class="gb pri" data-a="cancel">知道了</button></div>`;
+              await C.signUp(d.email.trim(), d.pw, nick);
+              close(); C.toast(`註冊完成，歡迎 ${nick}！`); load(true);
             });
         },
         forgot() {
@@ -166,14 +168,14 @@
               f.innerHTML = `<h3>信已寄出</h3><p class="ok">如果 <b>${esc(d.email.trim())}</b> 有註冊過，很快會收到重設密碼的信。</p><div class="acts"><button type="button" class="gb pri" data-a="cancel">知道了</button></div>`;
             });
         },
-        reset() {
-          form(`<h3>設定新密碼</h3><p class="sub">${esc(C.user()?.email || '')}</p>${field('pw', '新密碼', 'password', 'autocomplete="new-password" required')}${field('pw2', '再輸入一次', 'password', 'autocomplete="new-password" required')}${btns('儲存')}`,
-            async d => { if ((d.pw || '').length < 6) throw new Error('密碼至少要 6 個字元'); if (d.pw !== d.pw2) throw new Error('兩次輸入的密碼不一樣'); await C.setPassword(d.pw); close(); C.toast('新密碼已儲存'); });
+        nick() {
+          form(`<h3>設定暱稱</h3><p class="sub">排行榜上會顯示這個暱稱，之後也可以改。</p>${field('nick', '暱稱', 'text', 'maxlength="12" autocomplete="nickname" required')}<div class="hint">2～12 個字，不能有空白或 &lt; &gt; &amp; / 等符號</div><p class="err" role="alert"></p><div class="acts"><button type="button" class="gb" data-a="logout">先登出</button><button class="gb pri">確定</button></div>`,
+            async d => { const n = (d.nick || '').trim(); if (!C.NICK.test(n)) throw new Error('暱稱要 2～12 個字，不能有空白或 < > & / 等符號'); await C.setNickname(n); close(); C.toast(`歡迎 ${n}！`); load(true); });
         },
         async me() {
           const u = C.user(); if (!u) { views.login(); return; }
           const f = form(`<h3>我的成績</h3><p class="sub">${esc(u.email)}</p>${field('nick', '暱稱', 'text', `maxlength="12" value="${esc(u.nickname)}"`)}<div class="acts" style="margin-top:8px"><button class="gb pri">改暱稱</button></div><p class="err" role="alert"></p><div class="mine">載入中…</div><div class="acts"><button type="button" class="gb" data-a="logout">登出</button><button type="button" class="gb" data-a="cancel">關閉</button></div>`,
-            async d => { const n = (d.nick || '').trim(); if (!NICK.test(n)) throw new Error('暱稱要 2～12 個字，不能有空白或 < > & 等符號'); if (n === u.nickname) return; await C.rename(n); cache.clear(); C.toast('暱稱已更新'); load(true); });
+            async d => { const n = (d.nick || '').trim(); if (!C.NICK.test(n)) throw new Error('暱稱要 2～12 個字，不能有空白或 < > & / 等符號'); if (n === u.nickname) return; await C.rename(n); cache.clear(); C.toast('暱稱已更新'); load(true); });
           try {
             mine = await C.mine(); if (!f.isConnected) return;
             const list = C.BOARDS.map(b => ({ b, m: mine.find(x => x.game === b.game && x.variant === b.v) })).filter(x => x.m);
@@ -181,7 +183,8 @@
           } catch (e) { if (f.isConnected) f.querySelector('.mine').textContent = e.message; }
         }
       };
-      const show = name => { if (!C.on) return; (views[name] || close)(); };
+      const show = name => { if (!C.on) return; if (C.needNick() && name !== 'nick') name = 'nick'; (views[name] || close)(); };
+      const afterIn = () => { if (C.needNick()) { show('nick'); return; } close(); C.toast(`歡迎回來，${C.user().nickname}！`); load(true); };
 
       root.addEventListener('click', async e => {
         const t = e.target.closest('[data-a],[data-g],[data-v]'); if (!t) return;
@@ -193,14 +196,15 @@
           else if (a === 'reload') load(true);
           else if (a === 'play') location.hash = g;
           else if (a === 'logout') { await C.signOut(); close(); mine = null; C.toast('已登出'); render(); }
+          else if (a === 'google') { try { await C.google(); if (C.user()) afterIn(); } catch (x) { const er = pane.querySelector('.err'); if (er) er.textContent = x.message; } }
           else show(a);
           return;
         }
         R.store.set('rk.sel', g + ':' + v); R.sfx(880, .03, 'triangle', .02); load();
       });
-      const onShow = e => show(e.detail);
-      addEventListener('cloud:show', onShow);
-      const off = C.onChange(() => { if (alive) { renderAcct(); renderFoot(); } });
+      const onShow = e => show(e.detail), onSynced = () => { cache.clear(); load(true); };
+      addEventListener('cloud:show', onShow); addEventListener('cloud:synced', onSynced);
+      const off = C.onChange(() => { if (!alive) return; renderAcct(); renderFoot(); if (C.needNick() && (pane.hidden || !pane.querySelector('#rk-nick'))) show('nick'); });
 
       api.setMenu([
         { label: '排行榜', items: [{ label: '重新整理', act: () => { cache.clear(); load(true); } }, { label: '關閉', act: () => { location.hash = ''; } }] },
@@ -216,11 +220,10 @@
       load();
       C.ready.then(() => {
         if (!alive) return;
-        if (C.notice) { C.toast(C.notice); C.notice = ''; }
-        if (C.recovery && C.user()) show('reset'); else if (C.want) show(C.want);
+        if (C.needNick()) show('nick'); else if (C.want) show(C.want);
         C.want = ''; load(true);
       });
-      return { unmount() { alive = false; removeEventListener('cloud:show', onShow); off(); } };
+      return { unmount() { alive = false; removeEventListener('cloud:show', onShow); removeEventListener('cloud:synced', onSynced); off(); } };
     }
   };
 })();

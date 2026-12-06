@@ -1,0 +1,87 @@
+rules_version = '2';
+
+// 懷舊遊戲間：帳號暱稱與排行榜
+// 資料位置：
+//   nicknames/{暱稱小寫}          暱稱登記（保證不重複）
+//   profiles/{uid}                玩家暱稱
+//   boards/{榜代號}/entries/{uid}  每位玩家在每個榜的最佳成績
+// 大家都能看排行榜；每個人只能寫自己的資料，成績只能變好、要在合理範圍內。
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+
+    // 榜代號 → [越低越好, 最小值, 最大值]
+    function rule(b) {
+      return {
+        'blocks': [false, 0, 5000000],
+        'bubbles': [false, 0, 5000000],
+        'snake': [false, 0, 1000000],
+        'marbles': [false, 0, 5000000],
+        'pinball': [false, 0, 50000000],
+        'solitaire_d1': [false, 0, 100000],
+        'solitaire_d3': [false, 0, 100000],
+        'spider_s1': [false, 0, 5000],
+        'spider_s2': [false, 0, 5000],
+        'spider_s4': [false, 0, 5000],
+        'freecell': [true, 10, 86400],
+        'mahjong_pyramid': [true, 20, 86400],
+        'mahjong_fortress': [true, 20, 86400],
+        'mahjong_cross': [true, 20, 86400],
+        'mahjong_bridge': [true, 20, 86400],
+        'minesweeper_b': [true, 0, 86400],
+        'minesweeper_i': [true, 3, 86400],
+        'minesweeper_e': [true, 10, 86400]
+      }.get(b, null);
+    }
+
+    // 暱稱 2～12 個字，不能有空白和 < > & " ' / 這些符號
+    function nickOk(n) {
+      return n is string && n.size() >= 2 && n.size() <= 12 && !n.matches('.*[\\s<>&"\'/].*');
+    }
+    function nickAfter(uid) {
+      return getAfter(/databases/$(database)/documents/profiles/$(uid)).data.nickname;
+    }
+
+    match /nicknames/{key} {
+      allow read: if true;
+      // 只能登記還沒人用的暱稱（已存在的文件不能被覆寫）
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid', 'nick'])
+        && request.resource.data.uid == request.auth.uid
+        && nickOk(request.resource.data.nick)
+        && key == request.resource.data.nick.lower();
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+      allow update: if false;
+    }
+
+    match /profiles/{uid} {
+      allow read: if true;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['nickname', 'updatedAt'])
+        && nickOk(request.resource.data.nickname)
+        && request.resource.data.updatedAt == request.time
+        && getAfter(/databases/$(database)/documents/nicknames/$(request.resource.data.nickname.lower())).data.uid == uid;
+      allow delete: if false;
+    }
+
+    match /boards/{b}/entries/{uid} {
+      allow read: if true;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && rule(b) != null
+        && request.resource.data.keys().hasOnly(['value', 'nickname', 'updatedAt'])
+        && request.resource.data.value is int
+        && request.resource.data.value >= rule(b)[1]
+        && request.resource.data.value <= rule(b)[2]
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.nickname == nickAfter(uid)
+        && (resource == null
+            || request.resource.data.value == resource.data.value
+            || (rule(b)[0] && request.resource.data.value < resource.data.value)
+            || (!rule(b)[0] && request.resource.data.value > resource.data.value));
+      allow delete: if false;
+    }
+
+    // 其他位置一律不開放
+  }
+}

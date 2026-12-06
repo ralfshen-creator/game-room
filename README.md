@@ -24,7 +24,7 @@ python -m http.server 8765
 
 ## 帳號與排行榜
 
-玩家可以註冊帳號，最佳成績會上傳到各遊戲的排行榜（Supabase）。設定步驟見 [supabase/README.md](supabase/README.md)；`js/config.js` 留空時這個功能會自動關閉。
+玩家可以註冊帳號（Email 或 Google），最佳成績會上傳到各遊戲的排行榜（Firebase Authentication + Firestore）。設定步驟見 [firebase/設定說明.md](firebase/設定說明.md)；`js/config.js` 的 `FIREBASE_CONFIG` 是 `null` 時這個功能會自動關閉。
 
 ## 網址
 
